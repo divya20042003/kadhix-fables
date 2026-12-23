@@ -531,7 +531,7 @@
       { id: 4, s: 40, e: 50, l: '5. Consequence' },
       { id: 5, s: 50, e: 60, l: '6. Real-Life Human Scene' },
     ];
-    let playing = false, t = 0, last = null, subMode = 0, sfx = true, bgmOn = false, musicOnly = false, bgmTimer = null, bgmStep = 0, cur = -1, vo = null, ac = null, fired = new Set(), splitMode = false;
+    let playing = false, t = 0, last = null, subMode = 0, sfx = true, bgmOn = false, bgmTimer = null, bgmStep = 0, cur = -1, vo = null, ac = null, fired = new Set(), splitMode = false;
     SC.forEach(s => { const b = document.createElement('button'); b.className = 'scene-jump'; b.innerHTML = '<span>' + s.l + '</span><span>' + s.s + 's</span>'; b.onclick = () => seek(s.s); sl.appendChild(b); });
     const jbs = [...document.querySelectorAll('.scene-jump')];
 
@@ -596,8 +596,8 @@
       if (mh) mh.classList.toggle('show', !hideAll && t >= 46);
       const cpObj = cfg.caps.find(z => t >= z.s && t < z.e) || cfg.caps[cfg.caps.length - 1];
       capTa.innerHTML = cpObj.ta; capEn.textContent = cpObj.en;
-      capTa.style.display = (hideAll || musicOnly || subMode === 2) ? 'none' : 'block';
-      capEn.style.display = (hideAll || musicOnly || subMode === 1) ? 'none' : 'block';
+      capTa.style.display = (hideAll || subMode === 2) ? 'none' : 'block';
+      capEn.style.display = (hideAll || subMode === 1) ? 'none' : 'block';
     }
 
     const fn = (window.FABLE50_DRAWERS || {})[cfg.key];
@@ -634,7 +634,7 @@
       upd();
       requestAnimationFrame(loop);
     }
-    function play() { initAudio(); so.classList.add('hidden'); if (t >= DUR) { t = 0; fired.clear(); } playing = true; playBtn.textContent = '⏸ Pause'; startBgmLoop(); if (vo && !musicOnly) { vo.currentTime = t; vo.play().catch(() => {}); } }
+    function play() { initAudio(); so.classList.add('hidden'); if (t >= DUR) { t = 0; fired.clear(); } playing = true; playBtn.textContent = '⏸ Pause'; startBgmLoop(); if (vo) { vo.currentTime = t; vo.play().catch(() => {}); } }
     function pause() { playing = false; playBtn.textContent = '▶ Play'; stopBgmLoop(); if (vo) vo.pause(); }
     function seek(sec) { t = Math.max(0, Math.min(DUR, sec)); fired.clear(); if (vo) vo.currentTime = t; upd(); }
     function toggleSplit() { splitMode = !splitMode; stage.classList.toggle('split-mode', splitMode); if (layoutBtn) layoutBtn.textContent = splitMode ? '📐 Layout: Split (Face-Cam)' : '📐 Layout: Full 9:16'; }
@@ -649,22 +649,20 @@
       e.target.textContent = ['Subs: TA + EN', 'Subs: TA Only', 'Subs: EN Only', 'Subs: No Text (OFF)'][subMode];
       upd();
     };
-    // Inject Music-Only BGM Mode button right next to subBtn
+    // Inject BGM Music toggle button right next to subBtn (keeps captions controlled by Subs button)
     let musicBtn = document.getElementById('musicBtn');
     if (!musicBtn && subBtn && subBtn.parentElement) {
       musicBtn = document.createElement('button');
       musicBtn.id = 'musicBtn';
       musicBtn.className = subBtn.className;
-      musicBtn.textContent = '🎵 Music Mode: OFF';
+      musicBtn.textContent = '🎵 BGM: OFF';
       subBtn.parentElement.insertBefore(musicBtn, subBtn.nextSibling);
     }
     function toggleMusicMode() {
-      musicOnly = !musicOnly;
-      bgmOn = musicOnly;
-      if (musicBtn) musicBtn.textContent = musicOnly ? '🎵 Music Mode: ON' : '🎵 Music Mode: OFF';
-      if (musicOnly && playing) { initAudio(); startBgmLoop(); if (vo) vo.pause(); }
-      else if (!musicOnly) stopBgmLoop();
-      upd();
+      bgmOn = !bgmOn;
+      if (musicBtn) musicBtn.textContent = bgmOn ? '🎵 BGM: ON' : '🎵 BGM: OFF';
+      if (bgmOn && playing) { initAudio(); startBgmLoop(); }
+      else if (!bgmOn) stopBgmLoop();
     }
     if (musicBtn) musicBtn.onclick = toggleMusicMode;
     scrub.oninput = e => seek(parseFloat(e.target.value));
