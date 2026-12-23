@@ -531,7 +531,12 @@
       { id: 4, s: 40, e: 50, l: '5. Consequence' },
       { id: 5, s: 50, e: 60, l: '6. Real-Life Human Scene' },
     ];
-    let playing = false, t = 0, last = null, subMode = 0, sfx = true, bgmOn = false, bgmTimer = null, bgmStep = 0, cur = -1, vo = null, ac = null, fired = new Set(), splitMode = false;
+    let playing = false, t = 0, last = null, subMode = 0, sfx = true, bgmOn = false, bgmTimer = null, bgmStep = 0, speedIdx = 0, cur = -1, vo = null, ac = null, fired = new Set(), splitMode = false;
+    const SPEEDS = [
+      { mult: 10 / 6, label: '⚡ Speed: 6s/line (36s)' },
+      { mult: 2.0,    label: '⚡ Speed: 5s/line (30s)' },
+      { mult: 1.0,    label: '🐢 Speed: 10s/line (60s)' },
+    ];
     SC.forEach(s => { const b = document.createElement('button'); b.className = 'scene-jump'; b.innerHTML = '<span>' + s.l + '</span><span>' + s.s + 's</span>'; b.onclick = () => seek(s.s); sl.appendChild(b); });
     const jbs = [...document.querySelectorAll('.scene-jump')];
 
@@ -612,7 +617,7 @@
     function loop(ts) {
       if (playing) {
         if (last == null) last = ts;
-        t = Math.min(DUR, t + (ts - last) / 1000);
+        t = Math.min(DUR, t + ((ts - last) / 1000) * SPEEDS[speedIdx].mult);
         last = ts; if (t >= DUR) pause();
       } else last = null;
       const sc = SC.find(z => t >= z.s && t < z.e) || SC[5];
@@ -665,6 +670,19 @@
       else if (!bgmOn) stopBgmLoop();
     }
     if (musicBtn) musicBtn.onclick = toggleMusicMode;
+    // Inject Speed/Pace toggle button (default 6s per sentence = 36s total)
+    let speedBtn = document.getElementById('speedBtn');
+    if (!speedBtn && subBtn && subBtn.parentElement) {
+      speedBtn = document.createElement('button');
+      speedBtn.id = 'speedBtn';
+      speedBtn.className = subBtn.className;
+      speedBtn.textContent = SPEEDS[speedIdx].label;
+      subBtn.parentElement.insertBefore(speedBtn, musicBtn ? musicBtn.nextSibling : subBtn.nextSibling);
+      speedBtn.onclick = () => {
+        speedIdx = (speedIdx + 1) % SPEEDS.length;
+        speedBtn.textContent = SPEEDS[speedIdx].label;
+      };
+    }
     scrub.oninput = e => seek(parseFloat(e.target.value));
     document.getElementById('voIn').onchange = e => { const f = e.target.files[0]; if (f) { if (vo) vo.pause(); vo = new Audio(URL.createObjectURL(f)); voSt.style.display = 'block'; voSt.textContent = '✓ ' + f.name; } };
     window.cp = (id, b) => navigator.clipboard.writeText(document.getElementById(id).textContent.trim()).then(() => { const o = b.textContent; b.textContent = 'Copied!'; setTimeout(() => b.textContent = o, 1100); });
