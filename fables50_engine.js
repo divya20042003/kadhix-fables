@@ -531,9 +531,42 @@
       { id: 4, s: 40, e: 50, l: '5. Consequence' },
       { id: 5, s: 50, e: 60, l: '6. Real-Life Human Scene' },
     ];
-    let playing = false, t = 0, last = null, subMode = 0, sfx = true, cur = -1, vo = null, ac = null, fired = new Set(), splitMode = false;
+    let playing = false, t = 0, last = null, subMode = 0, sfx = true, bgmOn = false, musicOnly = false, bgmTimer = null, bgmStep = 0, cur = -1, vo = null, ac = null, fired = new Set(), splitMode = false;
     SC.forEach(s => { const b = document.createElement('button'); b.className = 'scene-jump'; b.innerHTML = '<span>' + s.l + '</span><span>' + s.s + 's</span>'; b.onclick = () => seek(s.s); sl.appendChild(b); });
     const jbs = [...document.querySelectorAll('.scene-jump')];
+
+    // Built-in copyright-free WebAudio atmospheric BGM (Am - F - C - G cinematic pulse)
+    const BGM_CHORDS = [
+      [220.0, 261.63, 329.63, 440.0], // Am
+      [174.61, 220.0, 261.63, 349.23], // F
+      [130.81, 261.63, 329.63, 392.0], // C
+      [196.0, 246.94, 293.66, 392.0],  // G
+    ];
+    function playBgmNote() {
+      if (!bgmOn || !playing || !ac) return;
+      const nowA = ac.currentTime;
+      const chord = BGM_CHORDS[Math.floor(bgmStep / 4) % BGM_CHORDS.length];
+      const freq = chord[bgmStep % chord.length];
+      // Warm piano-like pluck
+      const o = ac.createOscillator(), g = ac.createGain();
+      o.type = 'triangle'; o.frequency.setValueAtTime(freq, nowA);
+      g.gain.setValueAtTime(0.001, nowA);
+      g.gain.linearRampToValueAtTime(0.075, nowA + 0.04);
+      g.gain.exponentialRampToValueAtTime(0.0008, nowA + 1.1);
+      o.connect(g).connect(ac.destination); o.start(nowA); o.stop(nowA + 1.15);
+      // Soft sub-bass on beat 0
+      if (bgmStep % 4 === 0) {
+        const b = ac.createOscillator(), bg = ac.createGain();
+        b.type = 'sine'; b.frequency.setValueAtTime(chord[0] / 2, nowA);
+        bg.gain.setValueAtTime(0.001, nowA);
+        bg.gain.linearRampToValueAtTime(0.06, nowA + 0.08);
+        bg.gain.exponentialRampToValueAtTime(0.0008, nowA + 1.7);
+        b.connect(bg).connect(ac.destination); b.start(nowA); b.stop(nowA + 1.75);
+      }
+      bgmStep++;
+    }
+    function startBgmLoop() { if (!bgmTimer && bgmOn) { playBgmNote(); bgmTimer = setInterval(playBgmNote, 450); } }
+    function stopBgmLoop() { if (bgmTimer) { clearInterval(bgmTimer); bgmTimer = null; } }
 
     function initAudio() { if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); }
     function chime(fs) {
@@ -563,8 +596,8 @@
       if (mh) mh.classList.toggle('show', !hideAll && t >= 46);
       const cpObj = cfg.caps.find(z => t >= z.s && t < z.e) || cfg.caps[cfg.caps.length - 1];
       capTa.innerHTML = cpObj.ta; capEn.textContent = cpObj.en;
-      capTa.style.display = (hideAll || subMode === 2) ? 'none' : 'block';
-      capEn.style.display = (hideAll || subMode === 1) ? 'none' : 'block';
+      capTa.style.display = (hideAll || musicOnly || subMode === 2) ? 'none' : 'block';
+      capEn.style.display = (hideAll || musicOnly || subMode === 1) ? 'none' : 'block';
     }
 
     const fn = (window.FABLE50_DRAWERS || {})[cfg.key];
@@ -601,8 +634,8 @@
       upd();
       requestAnimationFrame(loop);
     }
-    function play() { initAudio(); so.classList.add('hidden'); if (t >= DUR) { t = 0; fired.clear(); } playing = true; playBtn.textContent = '⏸ Pause'; if (vo) { vo.currentTime = t; vo.play().catch(() => {}); } }
-    function pause() { playing = false; playBtn.textContent = '▶ Play'; if (vo) vo.pause(); }
+    function play() { initAudio(); so.classList.add('hidden'); if (t >= DUR) { t = 0; fired.clear(); } playing = true; playBtn.textContent = '⏸ Pause'; startBgmLoop(); if (vo && !musicOnly) { vo.currentTime = t; vo.play().catch(() => {}); } }
+    function pause() { playing = false; playBtn.textContent = '▶ Play'; stopBgmLoop(); if (vo) vo.pause(); }
     function seek(sec) { t = Math.max(0, Math.min(DUR, sec)); fired.clear(); if (vo) vo.currentTime = t; upd(); }
     function toggleSplit() { splitMode = !splitMode; stage.classList.toggle('split-mode', splitMode); if (layoutBtn) layoutBtn.textContent = splitMode ? '📐 Layout: Split (Face-Cam)' : '📐 Layout: Full 9:16'; }
 
@@ -616,6 +649,24 @@
       e.target.textContent = ['Subs: TA + EN', 'Subs: TA Only', 'Subs: EN Only', 'Subs: No Text (OFF)'][subMode];
       upd();
     };
+    // Inject Music-Only BGM Mode button right next to subBtn
+    let musicBtn = document.getElementById('musicBtn');
+    if (!musicBtn && subBtn && subBtn.parentElement) {
+      musicBtn = document.createElement('button');
+      musicBtn.id = 'musicBtn';
+      musicBtn.className = subBtn.className;
+      musicBtn.textContent = '🎵 Music Mode: OFF';
+      subBtn.parentElement.insertBefore(musicBtn, subBtn.nextSibling);
+    }
+    function toggleMusicMode() {
+      musicOnly = !musicOnly;
+      bgmOn = musicOnly;
+      if (musicBtn) musicBtn.textContent = musicOnly ? '🎵 Music Mode: ON' : '🎵 Music Mode: OFF';
+      if (musicOnly && playing) { initAudio(); startBgmLoop(); if (vo) vo.pause(); }
+      else if (!musicOnly) stopBgmLoop();
+      upd();
+    }
+    if (musicBtn) musicBtn.onclick = toggleMusicMode;
     scrub.oninput = e => seek(parseFloat(e.target.value));
     document.getElementById('voIn').onchange = e => { const f = e.target.files[0]; if (f) { if (vo) vo.pause(); vo = new Audio(URL.createObjectURL(f)); voSt.style.display = 'block'; voSt.textContent = '✓ ' + f.name; } };
     window.cp = (id, b) => navigator.clipboard.writeText(document.getElementById(id).textContent.trim()).then(() => { const o = b.textContent; b.textContent = 'Copied!'; setTimeout(() => b.textContent = o, 1100); });
@@ -623,6 +674,7 @@
       if (e.code === 'Space') { e.preventDefault(); playing ? pause() : play(); }
       if (e.key === 'r' || e.key === 'R') document.body.classList.toggle('clean-mode');
       if (e.key === 's' || e.key === 'S') toggleSplit();
+      if (e.key === 'm' || e.key === 'M') toggleMusicMode();
       if (e.key === 'Escape') document.body.classList.remove('clean-mode');
     });
     requestAnimationFrame(loop);
