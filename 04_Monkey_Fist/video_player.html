@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>முஷ்டியும் வாழைப்பழமும் | Full 9:16 Fable #04</title>
+  <style>
+    :root { --bg:#04070f; --panel:#0d1526; --border:#203254; --gold:#fbbf24; --cyan:#38bdf8; --green:#4ade80; --text:#f8fafc; --muted:#94a3b8; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:'Segoe UI','Nirmala UI','Noto Sans Tamil',sans-serif; background:radial-gradient(circle at 25% 10%,#1b2342 0%,var(--bg) 65%); color:var(--text); min-height:100vh; display:flex; align-items:center; justify-content:center; padding:14px; }
+    .app { display:flex; gap:24px; align-items:flex-start; justify-content:center; max-width:1200px; width:100%; }
+    body.clean-mode { padding:0; background:#000; align-items:center; }
+    body.clean-mode .controls { display:none !important; }
+    body.clean-mode .stage-wrap { height:100vh; max-height:100vh; border-radius:0; border:none; box-shadow:none; }
+    .clean-hint { position:fixed; top:12px; right:12px; background:rgba(0,0,0,0.7); color:#ddd; font-size:12px; padding:5px 11px; border-radius:999px; display:none; z-index:99; }
+    body.clean-mode .clean-hint { display:block; opacity:0.7; }
+    .stage-wrap { position:relative; height:min(93vh,840px); aspect-ratio:9/16; background:#050814; border-radius:22px; overflow:hidden; border:2px solid #2b446c; box-shadow:0 30px 90px rgba(0,0,0,0.82); flex-shrink:0; user-select:none; }
+    #c { position:absolute; inset:0; width:100%; height:100%; display:block; }
+    .top-bar { position:absolute; top:14px; left:14px; right:14px; z-index:8; }
+    .progress-track { height:4px; background:rgba(255,255,255,0.2); border-radius:99px; overflow:hidden; }
+    .progress-fill { height:100%; width:0%; background:linear-gradient(90deg,#38bdf8,#fbbf24); }
+    .moral-head { position:absolute; top:11%; left:18px; right:18px; text-align:center; z-index:9; opacity:0; transform:translateY(-10px); transition:all 0.8s ease; pointer-events:none; }
+    .moral-head.show { opacity:1; transform:translateY(0); }
+    .moral-head .k { font-size:12px; font-weight:900; letter-spacing:1.2px; color:#fde047; text-shadow:0 2px 10px #000; }
+    .moral-head .m { font-size:19.5px; font-weight:900; color:#fff; margin-top:4px; line-height:1.35; text-shadow:-2px -2px 0 #000,2px -2px 0 #000,-2px 2px 0 #000,2px 2px 0 #000,0 6px 24px rgba(0,0,0,0.92); }
+    .caption-zone { position:absolute; left:18px; right:18px; bottom:56px; z-index:9; text-align:center; pointer-events:none; transition:bottom 0.25s ease; }
+    .stage-wrap.split-mode .caption-zone { bottom:44%; }
+    .split-guide { position:absolute; left:0; right:0; bottom:0; height:48%; display:none; align-items:center; justify-content:center; color:rgba(255,255,255,0.25); font-size:13px; font-weight:700; letter-spacing:1px; pointer-events:none; border-top:1px dashed rgba(255,255,255,0.18); }
+    .stage-wrap.split-mode .split-guide { display:flex; }
+    .cap-ta { font-size:18px; font-weight:900; color:#fff; line-height:1.45; text-shadow:-2px -2px 0 #000,2px -2px 0 #000,-2px 2px 0 #000,2px 2px 0 #000,0 4px 18px rgba(0,0,0,0.95); }
+    .cap-ta mark { background:none; color:#fde047; }
+    .cap-en { font-size:11.6px; color:#f1f5f9; margin-top:5px; font-weight:600; font-style:italic; text-shadow:-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000,1px 1px 0 #000; }
+    .watermark { position:absolute; bottom:18px; left:0; right:0; text-align:center; font-size:11px; letter-spacing:2.2px; color:rgba(255,255,255,0.58); z-index:8; font-weight:700; text-shadow:0 2px 8px #000; }
+    .start-overlay { position:absolute; inset:0; z-index:15; background:rgba(4,8,18,0.34); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; cursor:pointer; text-align:center; padding:20px; }
+    .start-overlay.hidden { display:none; }
+    .play-circle { width:80px; height:80px; border-radius:50%; background:var(--gold); color:#0a0e18; display:grid; place-items:center; font-size:32px; font-weight:900; box-shadow:0 0 48px rgba(251,191,36,0.75); }
+    .controls { flex:1; max-width:460px; background:var(--panel); border:1px solid var(--border); border-radius:20px; padding:20px; max-height:92vh; overflow-y:auto; }
+    .controls h1 { font-size:19px; margin-bottom:4px; }
+    .controls .sub { font-size:12px; color:var(--muted); margin-bottom:12px; }
+    .btn-row { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
+    button, .file-btn { background:#1a2742; color:#fff; border:1px solid #304770; padding:8px 12px; border-radius:10px; cursor:pointer; font-size:12.5px; font-weight:600; }
+    button.primary { background:var(--gold); color:#0a0e18; border-color:var(--gold); font-weight:800; }
+    .scrubber { width:100%; accent-color:var(--gold); }
+    .time-readout { display:flex; justify-content:space-between; font-size:12px; color:var(--muted); margin:4px 0 12px; }
+    .toggle-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px; }
+    .scene-list { display:grid; gap:5px; margin-bottom:12px; }
+    .scene-jump { text-align:left; display:flex; justify-content:space-between; font-size:11.8px; padding:7px 10px; }
+    .scene-jump.active { border-color:var(--gold); background:rgba(251,191,36,0.14); color:#fde68a; }
+    .vo-status { font-size:11.5px; color:var(--green); text-align:center; grid-column:span 2; display:none; }
+    .seo-card { background:#09101f; border:1px solid #1d2c48; border-radius:12px; padding:12px; margin-top:10px; }
+    .seo-card h3 { font-size:13px; color:var(--gold); margin-bottom:8px; }
+    .seo-item { font-size:11.8px; color:#cbd5e1; margin-bottom:8px; line-height:1.45; white-space:pre-line; }
+    .seo-item strong { color:var(--cyan); display:block; margin-bottom:2px; font-size:11px; text-transform:uppercase; }
+    .copy-mini { font-size:11px; padding:4px 9px; margin-top:4px; background:#172540; }
+    @media (max-width:860px) { .app { flex-direction:column; align-items:center; } .controls { width:100%; max-height:none; } }
+  </style>
+</head>
+<body>
+  <div class="clean-hint">R: Clean • S: Full/Split • ESC: Exit</div>
+  <div class="app">
+    <div class="stage-wrap">
+      <canvas id="c" width="1080" height="1920"></canvas>
+      <div class="top-bar"><div class="progress-track"><div class="progress-fill" id="pf"></div></div></div>
+      <div class="moral-head" id="mh">
+        <div class="m">நம்மள எதுவுமே பிடிச்சு வைக்கல,<br/>நாமதான் சிலதை விட முடியாம மாட்டியிருக்கோம்.</div>
+      </div>
+      <div class="split-guide">FACE-CAM SLOT (CapCut / VN)</div>
+      <div class="caption-zone"><div class="cap-ta" id="capTa"></div><div class="cap-en" id="capEn"></div></div>
+      <div class="watermark">@kadhix.studios</div>
+      <div class="start-overlay" id="so">
+        <div class="play-circle">▶</div>
+        <div style="font-size:21px;font-weight:900;text-shadow:0 2px 12px #000;">முஷ்டியும் வாழைப்பழமும்</div>
+        <div style="font-size:12.5px;color:#fde68a;text-shadow:0 2px 10px #000;">🐒 Original Animated Fable • 60s</div>
+      </div>
+    </div>
+
+    <aside class="controls">
+      <h1>04. Let Go to Be Free</h1>
+      <div class="sub">Traps • Clean Top Frame • Shortcut S = Split Face-Cam</div>
+      <div class="btn-row">
+        <button class="primary" id="playBtn">▶ Play</button>
+        <button id="restartBtn">↺ Restart</button>
+        <button id="cleanBtn">⛶ Clean (R)</button>
+        <a href="../index.html" style="text-decoration:none;"><button type="button">← Hub (50)</button></a>
+      </div>
+      <input type="range" min="0" max="60" step="0.1" value="0" class="scrubber" id="scrub" />
+      <div class="time-readout"><span id="ct">00:00.0</span><span>01:00.0</span></div>
+      <div class="toggle-grid">
+        <button id="layoutBtn" style="grid-column:span 2;">📐 Layout: Full 9:16</button>
+        <button id="sfxBtn">🔊 SFX: ON</button>
+        <button id="subBtn">Subs: TA + EN</button>
+        <label class="file-btn" style="grid-column:span 2;text-align:center;">🎙 Attach Voice-Over (.mp3 / .wav)<input type="file" id="voIn" accept="audio/*" hidden /></label>
+        <div class="vo-status" id="voSt"></div>
+      </div>
+      <div class="scene-list" id="sl"></div>
+      <div class="seo-card">
+        <h3>YouTube + Instagram Copy Pack</h3>
+        <div class="seo-item"><strong>YouTube Title</strong><span id="ytT">ஜாடிக்குள்ள கைய விட்ட குரங்கு ஏன் மாட்டிக்கிச்சு? | Tamil Story</span><br/><button class="copy-mini" onclick="cp('ytT',this)">Copy Title</button></div>
+        <div class="seo-item"><strong>YouTube Description + Hashtags</strong><span id="ytD">Nothing is trapping you as much as the things you refuse to let go of.
+
+இது உங்களுக்கும் நடந்திருந்தா ஒரு ❤️ போடுங்க — தேவைப்படுற நண்பருக்கு ஷேர் பண்ணுங்க.
+
+#lettinggo #wisdom #tamilstory #lifelessons #shorts</span><br/><button class="copy-mini" onclick="cp('ytD',this)">Copy YT Desc</button></div>
+        <div class="seo-item"><strong>Instagram Caption + Hashtags</strong><span id="igC">Nothing is trapping you as much as the things you refuse to let go of.
+
+நம்மள எதுவுமே பிடிச்சு வைக்கல,
+நாமதான் சிலதை விட முடியாம மாட்டியிருக்கோம்.
+
+நடந்திருந்தா ❤️ • நண்பருக்கு Share பண்ணுங்க • Follow for more.
+
+#lettinggo #wisdom #tamilstory #lifelessons #tamilreels</span><br/><button class="copy-mini" onclick="cp('igC',this)">Copy IG Cap</button></div>
+      </div>
+    </aside>
+  </div>
+  <script src="../drawers_a.js"></script>
+  <script src="../drawers_b.js"></script>
+  <script src="../fables50_engine.js"></script>
+  <script>
+    window.FABLE50_ENGINE.mountPlayer({"key":"monkey_fist","caps":[{"s":0,"e":10,"ta":"குறுகிய வாய் ஜாடியில \u003cmark>வாழைப்பழம்\u003c/mark> இருந்துச்சு.","en":"Let Go to Be Free"},{"s":10,"e":20,"ta":"குரங்கு கைய உள்ள விட்டு \u003cmark>பழத்தை இறுக்கிப்\u003c/mark> பிடிச்சுச்சு.","en":"Let Go to Be Free"},{"s":20,"e":30,"ta":"முஷ்டி பெருசானதால \u003cmark>கைய வெளிய எடுக்க\u003c/mark> முடியல.","en":"Let Go to Be Free"},{"s":30,"e":40,"ta":"மாட்டிக்கிட்டாலும் \u003cmark>அதை மட்டும் விட\u003c/mark> மனசில்ல.","en":"Let Go to Be Free"},{"s":40,"e":50,"ta":"நம்மளும் மரியாதை இல்லாத உறவோ பழைய நினைப்போ \u003cmark>கஷ்டம் கொடுத்தாலும்\u003c/mark> பிடிச்சு வச்சிருக்கோம்.","en":"Let Go to Be Free"},{"s":50,"e":60,"ta":"அதை மனசார விட்ட அன்னிக்கித்தான் \u003cmark>நிஜமான நிம்மதி\u003c/mark> கிடைக்கும்.","en":"நம்மள எதுவுமே பிடிச்சு வைக்கல, நாமதான் சிலதை விட முடியாம மாட்டியிருக்கோம்."}]});
+  </script>
+</body>
+</html>
