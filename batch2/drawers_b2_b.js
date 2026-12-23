@@ -275,13 +275,14 @@
       vig(c);
     },
 
-    // 90. Anchor & Ship (proper anchor flukes + ring)
+    // 90. Anchor & Ship (Sailor on deck lifting anchor!)
     anchor_ship(c, sc, lt, now, p) {
       sky(c, '#0e1b33', '#2563eb', '#93c5fd', false, now);
       floor(c, H * 0.62, '#0284c7', '#082f49');
       const sx = sc <= 2 ? W / 2 : W / 2 + (sc - 3 + p) * 200;
       c.fillStyle = '#78350f'; c.beginPath(); c.moveTo(sx - 180, H * 0.54); c.lineTo(sx + 180, H * 0.54); c.lineTo(sx + 120, H * 0.64); c.lineTo(sx - 120, H * 0.64); c.closePath(); c.fill();
       c.fillStyle = '#f8fafc'; c.beginPath(); c.moveTo(sx, H * 0.26); c.lineTo(sx + 120, H * 0.52); c.lineTo(sx, H * 0.52); c.closePath(); c.fill();
+      miniPerson(c, sx - 65, H * 0.54, 0.85, sc >= 2 ? 'reach' : 'arms_up', now, '#f8fafc');
       if (sc <= 2) {
         c.strokeStyle = '#94a3b8'; c.lineWidth = 10;
         c.beginPath(); c.moveTo(sx, H * 0.64); c.lineTo(sx, H * 0.84); c.moveTo(sx - 44, H * 0.78); c.quadraticCurveTo(sx, H * 0.88, sx + 44, H * 0.78); c.stroke();
@@ -423,29 +424,30 @@
       vig(c);
     },
 
-    // 99. Detailed Sandcastle With Turrets, Flags, Wave & Smiling Child!
+    // 99. Detailed Sandcastle With Turrets, Flags, Wave & Child Actively Building Right Beside It!
     sandcastle_wave(c, sc, lt, now, p) {
       sky(c, '#1e2959', '#f97316', '#fde68a', false, now);
       orb(c, 810, 290, 82, '#fffbeb', 'rgba(251,191,36,0.5)', 280);
       floor(c, H * 0.72, '#0284c7', '#082f49');
-      // Golden beach sand
       c.fillStyle = '#fbbf24'; c.beginPath(); c.moveTo(0, H * 0.68); c.quadraticCurveTo(W / 2, H * 0.65, W, H * 0.7); c.lineTo(W, H); c.lineTo(0, H); c.closePath(); c.fill();
+      // Sandcastle builds up in sc 0, washed in sc 2, rebuilt in sc 3-4!
+      const build = sc === 0 ? Math.min(1, 0.35 + p * 0.65) : sc === 2 ? 0.15 : sc >= 3 ? Math.min(1, (sc - 3 + p) * 0.7 + 0.3) : 1;
       if (sc !== 2) {
-        // 3-turret sandcastle + arched gate + red flags
         c.fillStyle = '#d97706';
-        c.fillRect(W / 2 - 135, H * 0.54, 65, 165); c.fillRect(W / 2 + 70, H * 0.54, 65, 165);
-        c.fillRect(W / 2 - 80, H * 0.5, 160, 205);
-        c.fillStyle = '#b45309';
-        c.beginPath(); c.moveTo(W / 2 - 142, H * 0.54); c.lineTo(W / 2 - 102, H * 0.46); c.lineTo(W / 2 - 62, H * 0.54); c.fill();
-        c.beginPath(); c.moveTo(W / 2 + 62, H * 0.54); c.lineTo(W / 2 + 102, H * 0.46); c.lineTo(W / 2 + 142, H * 0.54); c.fill();
-        c.fillStyle = '#451a03'; c.beginPath(); c.arc(W / 2, H * 0.7, 34, Math.PI, 0); c.fill();
-        c.fillStyle = '#ef4444'; c.fillRect(W / 2 - 2, H * 0.42, 6, 80); c.fillRect(W / 2 + 4, H * 0.42, 42, 24);
+        c.fillRect(W / 2 - 95, H * 0.7 - 165 * build, 65, 165 * build);
+        c.fillRect(W / 2 + 110, H * 0.7 - 165 * build, 65, 165 * build);
+        c.fillRect(W / 2 - 40, H * 0.7 - 205 * build, 160, 205 * build);
+        if (build > 0.75) {
+          c.fillStyle = '#451a03'; c.beginPath(); c.arc(W / 2 + 40, H * 0.7, 34, Math.PI, 0); c.fill();
+          c.fillStyle = '#ef4444'; c.fillRect(W / 2 + 38, H * 0.42, 6, 80); c.fillRect(W / 2 + 44, H * 0.42, 42, 24);
+        }
       }
       if (sc === 1 || sc === 2) {
         c.fillStyle = 'rgba(56,189,248,0.82)'; c.beginPath(); c.moveTo(0, H * 0.62); c.quadraticCurveTo(W / 2, H * 0.56, W, H * 0.62); c.lineTo(W, H * 0.74); c.lineTo(0, H * 0.74); c.closePath(); c.fill();
       }
-      // Child building & smiling!
-      miniPerson(c, 220, H * 0.74, 0.92, sc >= 3 ? 'arms_up' : 'reach', now, '#ec4899');
+      // Child right next to sandcastle with yellow sand bucket actively building!
+      miniPerson(c, W / 2 - 190, H * 0.72, 0.96, sc === 2 ? 'arms_up' : 'reach', now, '#ec4899');
+      c.fillStyle = '#38bdf8'; c.fillRect(W / 2 - 140, H * 0.68, 40, 38);
       vig(c);
     },
 

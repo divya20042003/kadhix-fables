@@ -310,13 +310,18 @@
       vig(c);
     },
 
-    // 61. Bamboo 5 Years
+    // 61. Bamboo 5 Years (person watering & waiting sc 0-2 -> bamboo shoots up sc 3-4!)
     bamboo_years(c, sc, lt, now, p) {
       sky(c, '#064e3b', '#0f766e', '#fef08a', false, now);
       floor(c, H * 0.56, '#451a03', '#1a0b02');
       const rootD = Math.min(1, (sc + p) / 2.5);
       c.strokeStyle = '#d97706'; c.lineWidth = 10;
       for (let i = -2; i <= 2; i++) { c.beginPath(); c.moveTo(W / 2, H * 0.56); c.quadraticCurveTo(W / 2 + i * 60, H * 0.68, W / 2 + i * 110 * rootD, H * 0.56 + 260 * rootD); c.stroke(); }
+      // Gardener watering with blue watering can in sc 0-2
+      c.fillStyle = '#047857'; c.beginPath(); c.roundRect(220, H * 0.44, 42, 90, 12); c.fill();
+      c.fillStyle = '#b87654'; c.beginPath(); c.arc(242, H * 0.41, 24, 0, Math.PI * 2); c.fill();
+      c.fillStyle = '#38bdf8'; c.fillRect(272, H * 0.47, 56, 36);
+      if (sc <= 2) { c.fillStyle = '#7dd3fc'; for (let d = 0; d < 4; d++) { c.beginPath(); c.arc(360 + d * 24, H * 0.51 + ((now * 140 + d * 30) % 45), 6, 0, Math.PI * 2); c.fill(); } }
       if (sc >= 3) {
         const bh = ((sc - 3 + p) / 2) * 440;
         c.fillStyle = '#22c55e'; c.fillRect(W / 2 - 22, H * 0.56 - bh, 44, bh);
@@ -388,13 +393,16 @@
       vig(c);
     },
 
-    // 67. Wheel in Mud
+    // 67. Wheel in Mud (full car/cart + driver placing plank in sc 3-4)
     wheel_mud(c, sc, lt, now, p) {
       sky(c, '#1e293b', '#334155', '#0f172a', false, now);
       floor(c, H * 0.7, '#451a03', '#1a0b02');
       if (sc >= 3) { c.fillStyle = '#d97706'; c.fillRect(260, H * 0.7, 560, 24); }
       const wx = sc <= 2 ? 420 : 420 + (sc - 3 + p) * 200;
       const wy = sc <= 2 ? H * 0.7 : H * 0.65;
+      // Cart/car body above wheel
+      c.fillStyle = '#dc2626'; c.beginPath(); c.roundRect(wx - 150, wy - 155, 300, 110, 22); c.fill();
+      c.fillStyle = '#7dd3fc'; c.fillRect(wx + 20, wy - 135, 95, 58);
       c.save(); c.translate(wx, wy); c.rotate(now * 6);
       c.strokeStyle = '#94a3b8'; c.lineWidth = 22; c.beginPath(); c.arc(0, 0, 96, 0, Math.PI * 2); c.stroke();
       for (let i = 0; i < 4; i++) { c.rotate(Math.PI / 4); c.lineWidth = 10; c.beginPath(); c.moveTo(-90, 0); c.lineTo(90, 0); c.stroke(); }
@@ -417,11 +425,15 @@
       vig(c);
     },
 
-    // 69. Hammer & Chisel
+    // 69. Hammer & Chisel (Sculptor with hammer/chisel shaping statue!)
     hammer_chisel(c, sc, lt, now, p) {
       sky(c, '#141b2d', '#283655', '#0f172a', false, now);
       floor(c, H * 0.74, '#334155', '#0b0f19');
       const r = Math.min(1, (sc + p) / 4.5);
+      // Sculptor standing on left with chisel & mallet
+      c.fillStyle = '#1d4ed8'; c.beginPath(); c.roundRect(220, H * 0.52, 48, 120, 12); c.fill();
+      c.fillStyle = '#b87654'; c.beginPath(); c.arc(244, H * 0.49, 26, 0, Math.PI * 2); c.fill();
+      c.strokeStyle = '#e2e8f0'; c.lineWidth = 8; c.beginPath(); c.moveTo(268, H * 0.57); c.lineTo(395, H * 0.54); c.stroke();
       c.fillStyle = '#cbd5e1';
       c.beginPath(); c.roundRect(W / 2 - 120 + r * 35, H * 0.44, 240 - r * 70, 290, 8 + r * 72); c.fill();
       if (sc >= 2) { c.beginPath(); c.arc(W / 2, H * 0.37, 56 * r, 0, Math.PI * 2); c.fill(); }
@@ -480,18 +492,23 @@
       vig(c);
     },
 
-    // 74. Violin Broken String
+    // 74. Violin Broken String (Musician playing on stage + bow + audience!)
     violin_broken(c, sc, lt, now, p) {
       sky(c, '#1c120d', '#3b1d0b', '#0f0805', false, now);
-      c.fillStyle = '#b45309'; c.beginPath(); c.ellipse(W / 2, H * 0.62, 130, 120, 0, 0, Math.PI * 2); c.fill();
-      c.beginPath(); c.ellipse(W / 2, H * 0.48, 95, 95, 0, 0, Math.PI * 2); c.fill();
-      c.fillStyle = '#451a03'; c.fillRect(W / 2 - 22, H * 0.22, 44, 240);
+      floor(c, H * 0.76, '#451a03', '#140803');
+      // Violinist holding violin & moving bow
+      c.fillStyle = '#1e293b'; c.beginPath(); c.roundRect(240, H * 0.48, 56, 150, 14); c.fill();
+      c.fillStyle = '#b87654'; c.beginPath(); c.arc(268, H * 0.44, 28, 0, Math.PI * 2); c.fill();
+      c.strokeStyle = '#fde047'; c.lineWidth = 6; c.beginPath(); c.moveTo(296, H * 0.54 + Math.sin(now * 8) * 18); c.lineTo(445, H * 0.48 - Math.sin(now * 8) * 18); c.stroke();
+      c.fillStyle = '#b45309'; c.beginPath(); c.ellipse(W / 2 + 60, H * 0.62, 120, 110, 0, 0, Math.PI * 2); c.fill();
+      c.beginPath(); c.ellipse(W / 2 + 60, H * 0.48, 88, 88, 0, 0, Math.PI * 2); c.fill();
+      c.fillStyle = '#451a03'; c.fillRect(W / 2 + 40, H * 0.22, 40, 240);
       c.strokeStyle = '#fde047'; c.lineWidth = 4;
       [-12, -4, 4, 12].forEach((dx, i) => {
         if (i === 3 && sc >= 1) return;
-        c.beginPath(); c.moveTo(W / 2 + dx, H * 0.24); c.lineTo(W / 2 + dx, H * 0.68); c.stroke();
+        c.beginPath(); c.moveTo(W / 2 + 60 + dx, H * 0.24); c.lineTo(W / 2 + 60 + dx, H * 0.68); c.stroke();
       });
-      if (sc >= 2) orb(c, W / 2, H * 0.46, 36, '#fef08a', 'rgba(250,204,21,0.55)', 280);
+      if (sc >= 2) orb(c, W / 2 + 60, H * 0.46, 36, '#fef08a', 'rgba(250,204,21,0.55)', 280);
       vig(c);
     },
 
