@@ -324,18 +324,25 @@
       floor(c, H * 0.72, '#365314', '#0f1f06');
       c.strokeStyle = '#fff'; c.lineWidth = 10; c.beginPath(); c.moveTo(910, H * 0.74); c.lineTo(910, H * 0.48); c.stroke();
       c.fillStyle = '#ef4444'; c.fillRect(910, H * 0.48, 100, 62);
-      // Adorable sleeping Hare under shade
-      c.save(); c.translate(250, H * 0.71);
+      // Scene 0: Hare sprints ahead; Scene 1-3: Hare sleeps while tortoise passes; Scene 4: Hare wakes shocked!
+      const hx = sc === 0 ? 180 + p * 340 : 520;
+      const sleeping = sc >= 1 && sc <= 3;
+      c.save(); c.translate(hx, H * 0.71 - (sc === 0 ? Math.abs(Math.sin(now * 10)) * 22 : 0));
       shadow(c, 0, 14, 82, 14, 0.38);
       c.fillStyle = '#f8fafc'; c.beginPath(); c.arc(-62, -16, 18, 0, Math.PI * 2); c.fill();
       c.fillStyle = '#d4a373'; c.beginPath(); c.ellipse(0, -22, 62, 36, 0, 0, Math.PI * 2); c.fill();
       c.beginPath(); c.arc(54, -26, 28, 0, Math.PI * 2); c.fill();
       c.beginPath(); c.ellipse(36, -56, 12, 36, -0.5, 0, Math.PI * 2); c.ellipse(54, -58, 10, 34, -0.3, 0, Math.PI * 2); c.fill();
-      c.strokeStyle = '#29150b'; c.lineWidth = 3.5; c.beginPath(); c.arc(62, -28, 7, 0.2, Math.PI - 0.2); c.stroke();
-      c.fillStyle = '#fff'; c.font = '800 30px sans-serif'; c.fillText('zZ', 82, -62 - (now * 18) % 24);
+      if (sleeping) {
+        c.strokeStyle = '#29150b'; c.lineWidth = 3.5; c.beginPath(); c.arc(62, -28, 7, 0.2, Math.PI - 0.2); c.stroke();
+        c.fillStyle = '#fff'; c.font = '800 30px sans-serif'; c.fillText('zZ', 82, -62 - (now * 18) % 24);
+      } else {
+        c.fillStyle = '#0f172a'; c.beginPath(); c.arc(62, -28, 5, 0, Math.PI * 2); c.fill();
+        if (sc >= 4) { c.fillStyle = '#ef4444'; c.font = '900 42px sans-serif'; c.fillText('!', 78, -68); }
+      }
       c.restore();
       // Detailed patterned Tortoise marching steadily!
-      const tx = 180 + (sc / 5) * 690 + p * 60;
+      const tx = sc === 0 ? 150 + p * 60 : 210 + ((sc - 1 + p) / 4) * 690;
       c.save(); c.translate(tx, H * 0.71);
       shadow(c, 0, 14, 72, 13, 0.42);
       c.fillStyle = '#4ade80'; c.fillRect(-46, -12, 22, 22); c.fillRect(22, -12, 22, 22);

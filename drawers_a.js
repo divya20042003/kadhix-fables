@@ -667,11 +667,33 @@
       const rv = c.createLinearGradient(0, H * 0.56, 0, H);
       rv.addColorStop(0, '#0284c7'); rv.addColorStop(1, '#082f49');
       c.fillStyle = rv; c.fillRect(0, H * 0.56, W, H * 0.45);
-      const fx = 230 + p * 490, fy = H * 0.64 + Math.sin(now * 3) * 10;
-      c.strokeStyle = 'rgba(255,255,255,0.42)'; c.lineWidth = 4; c.beginPath(); c.ellipse(fx, fy + 56, 114, 22, 0, 0, Math.PI * 2); c.stroke();
+      // Riverbank shore on the left
+      c.fillStyle = '#3f2e1d'; c.beginPath(); c.moveTo(0, H * 0.55); c.quadraticCurveTo(360, H * 0.58, 320, H); c.lineTo(0, H); c.closePath(); c.fill();
+      c.fillStyle = '#365314'; c.fillRect(0, H * 0.54, 300, 22);
+
+      // Scene 0: On riverbank talking; Scene 1: Hops onto back & swims; Scene 2+: Mid-river sting!
+      let fx, fy, sx, sy;
+      if (sc === 0) {
+        fx = 275; fy = H * 0.59;
+        sx = 140; sy = H * 0.57;
+      } else if (sc === 1) {
+        const hop = Math.min(1, p * 1.8);
+        fx = 275 + Math.max(0, p - 0.35) * 320;
+        fy = H * 0.62 + Math.sin(now * 3) * 8;
+        sx = 140 * (1 - hop) + (fx - 10) * hop;
+        sy = (H * 0.57) * (1 - hop) + (fy - 76) * hop - Math.sin(hop * Math.PI) * 70;
+      } else {
+        fx = 480 + (sc === 2 ? p * 140 : 140);
+        fy = H * 0.64 + Math.sin(now * 3) * 10;
+        sx = fx - 10; sy = fy - 76;
+      }
+      if (sc >= 1) {
+        c.strokeStyle = 'rgba(255,255,255,0.42)'; c.lineWidth = 4;
+        c.beginPath(); c.ellipse(fx, fy + 56, 114, 22, 0, 0, Math.PI * 2); c.stroke();
+      }
       drawFrog(c, fx, fy, 1.12, sc >= 2, now);
       // Detailed segmented armored Scorpion!
-      c.save(); c.translate(fx - 10, fy - 76);
+      c.save(); c.translate(sx, sy);
       // 4 pairs of jointed legs
       c.strokeStyle = '#334155'; c.lineWidth = 6; c.lineCap = 'round';
       [-24, -8, 8, 22].forEach(lx => {
@@ -679,7 +701,7 @@
         c.beginPath(); c.moveTo(lx, 8); c.lineTo(lx + 18, 24); c.lineTo(lx + 24, 38); c.stroke();
       });
       // Segmented arched tail + glowing venomous stinger!
-      const sting = sc >= 2 ? 0.25 : 0;
+      const sting = sc === 2 ? Math.min(1, p * 1.4) * 0.3 : sc >= 3 ? 0.3 : 0;
       const tailPts = [[-36, 0], [-62, -20], [-74, -52], [-60, -82], [-30, -96 + sting * 30]];
       tailPts.forEach(([tx, ty], i) => {
         c.fillStyle = i % 2 === 0 ? '#1e293b' : '#475569';
