@@ -12,8 +12,8 @@
     sponge_mud: 'calm_breath', rust_iron: 'drop_stone', balloon_pin: 'bow_humble',
     scorpion_frog: 'keep_distance', butterfly_cocoon: 'climb_stairs', arrow_pullback: 'climb_stairs',
     pencil_sharpener: 'study_desk', pearl_oyster: 'study_desk', kite_wind: 'sunrise_stand',
-    egg_potato_coffee: 'egg_crisis', seed_stone: 'water_plant', cracked_pot: 'water_plant',
-    clock_battery: 'rest_sofa', ant_sugar: 'save_coin', diamond_dust: 'wipe_mirror',
+    egg_potato_coffee: 'egg_crisis', seed_stone: 'water_plant', cracked_pot: 'help_neighbor',
+    clock_battery: 'rest_sofa', ant_sugar: 'save_coin', diamond_dust: 'ignored_shine',
     peacock_crow: 'window_view', empty_vessel: 'quiet_builder', water_bottle_price: 'open_door',
     lion_mirror: 'wipe_mirror', chameleon_colors: 'remove_mask', caged_bird: 'open_door',
     shoe_size: 'fit_shoes', starfish_beach: 'help_neighbor', shadow_sun: 'quiet_builder',
@@ -22,7 +22,7 @@
     tortoise_hare: 'climb_stairs', fire_wood_log: 'share_help', compass_storm: 'check_map',
     broken_wing: 'rest_sofa', scale_balance: 'work_life_balance', umbrella_share: 'share_umbrella',
     hourglass_sand: 'phone_off_tea', tea_cup_overflow: 'mentor_listen', lock_key: 'calm_talk',
-    two_trees_root: 'share_help', lantern_path: 'walk_light', book_pages: 'new_page',
+    two_trees_root: 'share_umbrella', lantern_path: 'walk_light', book_pages: 'new_page',
     coin_jar: 'save_coin', mirror_crack: 'trust_gossip',
   };
 
@@ -193,14 +193,27 @@
     },
     quiet_builder(c, p, now) {
       roomBg(c, '#141b2d', '#242e47', '#291c14', 720, '#38bdf8');
+      // Loud bragging person on the left making noise
+      drawActor(c, 190, H * 0.78, 1.15, 'arms_up', now, '#7f1d1d', '#fca5a5');
       const wr = (now * 120) % 120;
       c.strokeStyle = `rgba(248,113,113,${0.6 - wr / 200})`; c.lineWidth = 6;
-      c.beginPath(); c.arc(140, H * 0.52, 40 + wr, -0.6, 0.6); c.stroke();
-      c.fillStyle = '#5c3116'; c.fillRect(470, H * 0.63, 410, 26); c.fillRect(820, H * 0.63, 24, 175);
+      c.beginPath(); c.arc(240, H * 0.48, 30 + wr, -0.6, 0.6); c.stroke();
+      // Quiet builder stacking real results on the right desk
+      c.fillStyle = '#5c3116'; c.fillRect(500, H * 0.63, 410, 26); c.fillRect(850, H * 0.63, 24, 175);
       const blocks = Math.min(4, Math.floor(p * 4) + 1);
-      for (let i = 0; i < blocks; i++) { c.fillStyle = '#f59e0b'; c.fillRect(580, H * 0.6 - i * 32, 130, 28); }
-      drawActor(c, 410, H * 0.78, 1.26, 'study', now, '#047857', '#facc15');
+      for (let i = 0; i < blocks; i++) { c.fillStyle = '#f59e0b'; c.fillRect(610, H * 0.6 - i * 32, 130, 28); }
+      drawActor(c, 460, H * 0.78, 1.24, 'study', now, '#047857', '#facc15');
       vig(c, 0.28);
+    },
+    ignored_shine(c, p, now) {
+      roomBg(c, '#0f172a', '#1e293b', '#241812', 110, '#334155');
+      // Two people on the left looking away / ignoring
+      drawActor(c, 190, H * 0.78, 1.12, 'walk', now, '#475569', '#94a3b8', '#cbd5e1', true);
+      drawActor(c, 340, H * 0.78, 1.12, 'stop', now, '#475569', '#94a3b8', '#cbd5e1', true);
+      // Main person on right with shining golden work
+      orb(c, 780, H * 0.56, 38, '#fef08a', 'rgba(251,191,36,0.58)', 280);
+      drawActor(c, 670, H * 0.78, 1.26, 'arms_up', now, '#1d4ed8', '#fbbf24');
+      vig(c, 0.26);
     },
     remove_mask(c, p, now) {
       roomBg(c, '#1a1228', '#302044', '#1e1624', 720, '#fde68a');
@@ -300,11 +313,14 @@
     silent_climb(c, p, now) {
       sky(c, '#1e2959', '#c2515f', '#fef08a');
       orb(c, 830, 320, 96, '#fffbeb', 'rgba(251,191,36,0.52)', 360);
+      // Two people at bottom left watching/doubting
+      drawActor(c, 130, H * 0.84, 1.05, 'reach', now, '#7f1d1d', '#fca5a5');
+      drawActor(c, 260, H * 0.84, 1.05, 'stop', now, '#475569', '#cbd5e1');
       c.fillStyle = '#1e293b';
-      for (let i = 0; i < 6; i++) c.fillRect(140 + i * 150, H * 0.84 - i * 85, 160, H);
+      for (let i = 0; i < 6; i++) c.fillRect(320 + i * 125, H * 0.84 - i * 85, 130, H);
       const step = Math.min(5, p * 4.5);
-      const hx = 220 + step * 150, hy = H * 0.84 - step * 85;
-      drawActor(c, hx, hy, 1.16, p > 0.75 ? 'arms_up' : 'walk', now, '#047857', '#facc15');
+      const hx = 385 + step * 125, hy = H * 0.84 - step * 85;
+      drawActor(c, hx, hy, 1.14, p > 0.75 ? 'arms_up' : 'walk', now, '#047857', '#facc15');
       vig(c, 0.24);
     },
     climb_stairs(c, p, now) { this.silent_climb(c, p, now); },
