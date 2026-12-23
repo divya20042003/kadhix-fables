@@ -1,4 +1,4 @@
-/* Batch 2 Bespoke Animated Drawers (51-75) — Beat-by-beat sc=0..4 progression */
+/* Batch 2 Bespoke Animated Drawers (51-75) — High-Detail Recognizable Characters & Props */
 (function () {
   const W = 1080, H = 1920;
   function sky(c, a, b, d, st, now) {
@@ -18,65 +18,141 @@
     g.addColorStop(0, top); g.addColorStop(1, bot || '#05080f');
     c.fillStyle = g; c.fillRect(0, y, W, H - y);
   }
+  function shadow(c, x, y, rx, ry, al = 0.35) {
+    c.save(); c.fillStyle = `rgba(0,0,0,${al})`; c.beginPath(); c.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); c.fill(); c.restore();
+  }
   function vig(c, al = 0.28) {
     const g = c.createRadialGradient(W / 2, H * 0.48, H * 0.22, W / 2, H * 0.5, H * 0.72);
     g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, `rgba(0,0,0,${al})`);
     c.fillStyle = g; c.fillRect(0, 0, W, H);
   }
+  function eyes(c, x, y, sp, r, mode = 'calm') {
+    [-sp, sp].forEach(dx => {
+      if (mode === 'shut') {
+        c.strokeStyle = '#0f172a'; c.lineWidth = 4.5; c.lineCap = 'round';
+        c.beginPath(); c.arc(x + dx, y, r * 0.85, 0.15, Math.PI - 0.15); c.stroke();
+        return;
+      }
+      c.fillStyle = '#fff'; c.beginPath(); c.arc(x + dx, y, r, 0, Math.PI * 2); c.fill();
+      c.fillStyle = '#0f172a'; c.beginPath(); c.arc(x + dx + 2, y, r * 0.56, 0, Math.PI * 2); c.fill();
+      c.fillStyle = '#fff'; c.beginPath(); c.arc(x + dx + r * 0.25, y - r * 0.25, r * 0.22, 0, Math.PI * 2); c.fill();
+    });
+  }
+  function drawLeaf(c, x, y, sc = 1, rot = 0) {
+    c.save(); c.translate(x, y); c.rotate(rot); c.scale(sc, sc);
+    c.fillStyle = '#16a34a'; c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(32, -26, 68, 0); c.quadraticCurveTo(32, 26, 0, 0); c.fill();
+    c.strokeStyle = '#14532d'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(4, 0); c.lineTo(58, 0); c.stroke();
+    c.restore();
+  }
+  function drawGrapes(c, x, y) {
+    c.save(); c.translate(x, y);
+    c.strokeStyle = '#78350f'; c.lineWidth = 7; c.beginPath(); c.moveTo(0, -45); c.lineTo(0, 0); c.stroke();
+    drawLeaf(c, 4, -24, 1.1, -0.35);
+    const pts = [[-36, 12], [0, 12], [36, 12], [-24, 42], [12, 42], [44, 42], [-10, 74], [24, 74], [6, 106]];
+    pts.forEach(([gx, gy]) => {
+      const g = c.createRadialGradient(gx - 6, gy - 6, 3, gx, gy, 22);
+      g.addColorStop(0, '#d8b4fe'); g.addColorStop(0.55, '#9333ea'); g.addColorStop(1, '#4c1d95');
+      c.fillStyle = g; c.beginPath(); c.arc(gx, gy, 21, 0, Math.PI * 2); c.fill();
+      c.fillStyle = 'rgba(255,255,255,0.55)'; c.beginPath(); c.arc(gx - 7, gy - 7, 5, 0, Math.PI * 2); c.fill();
+    });
+    c.restore();
+  }
+  function drawFox(c, x, y, flip = false, jump = false) {
+    c.save(); c.translate(x, y); if (flip) c.scale(-1, 1);
+    shadow(c, 0, 14, 92, 16, 0.4);
+    // Bushy white-tipped tail
+    c.save(); c.translate(-62, -52); c.rotate(jump ? 0.3 : -0.2);
+    c.fillStyle = '#ea580c'; c.beginPath(); c.ellipse(-36, 0, 56, 26, -0.25, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#fff7ed'; c.beginPath(); c.ellipse(-74, -8, 22, 14, -0.25, 0, Math.PI * 2); c.fill();
+    c.restore();
+    // Legs
+    c.fillStyle = '#431407';
+    c.beginPath(); c.roundRect(-48, -42, 20, 52, 8); c.roundRect(-16, -42, 20, 52, 8); c.roundRect(22, -42, 20, 52, 8); c.roundRect(48, -42, 20, 52, 8); c.fill();
+    // Body + cream chest
+    const fg = c.createRadialGradient(0, -68, 12, 0, -68, 86);
+    fg.addColorStop(0, '#fb923c'); fg.addColorStop(0.6, '#ea580c'); fg.addColorStop(1, '#9a3412');
+    c.fillStyle = fg; c.beginPath(); c.ellipse(0, -66, 74, 42, 0, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#fff7ed'; c.beginPath(); c.ellipse(46, -62, 28, 32, 0.2, 0, Math.PI * 2); c.fill();
+    // Pointed Fox Head + Snout + Ears
+    c.save(); c.translate(64, -108);
+    // Ears
+    c.fillStyle = '#9a3412';
+    c.beginPath(); c.moveTo(-26, -24); c.lineTo(-40, -68); c.lineTo(-4, -36); c.closePath(); c.fill();
+    c.beginPath(); c.moveTo(8, -26); c.lineTo(24, -68); c.lineTo(30, -24); c.closePath(); c.fill();
+    c.fillStyle = '#fed7aa';
+    c.beginPath(); c.moveTo(-22, -28); c.lineTo(-32, -56); c.lineTo(-10, -34); c.closePath(); c.fill();
+    // Skull + White cheeks + Black nose
+    c.fillStyle = fg; c.beginPath(); c.ellipse(0, 0, 42, 34, 0, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#fff7ed'; c.beginPath(); c.ellipse(10, 12, 30, 18, 0, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#ea580c'; c.beginPath(); c.moveTo(22, -6); c.lineTo(66, 8); c.lineTo(22, 18); c.closePath(); c.fill();
+    c.fillStyle = '#0f172a'; c.beginPath(); c.arc(66, 8, 7, 0, Math.PI * 2); c.fill();
+    eyes(c, 4, -8, 13, 8);
+    c.restore(); c.restore();
+  }
+  function drawFly(c, x, y, sc, fl) {
+    c.save(); c.translate(x, y); c.scale(sc, sc);
+    // Translucent veined wings
+    c.fillStyle = 'rgba(226,232,240,0.72)'; c.strokeStyle = '#94a3b8'; c.lineWidth = 2.5;
+    c.beginPath(); c.ellipse(-28, -28 + fl * 0.3, 44, 18, -0.55, 0, Math.PI * 2); c.fill(); c.stroke();
+    c.beginPath(); c.ellipse(28, -28 + fl * 0.3, 44, 18, 0.55, 0, Math.PI * 2); c.fill(); c.stroke();
+    // Segmented abdomen + thorax + big red compound eyes
+    c.fillStyle = '#1e293b'; c.beginPath(); c.ellipse(-18, 8, 30, 22, 0.15, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#334155'; c.beginPath(); c.arc(14, 0, 20, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#dc2626'; c.beginPath(); c.arc(28, -8, 11, 0, Math.PI * 2); c.arc(28, 6, 11, 0, Math.PI * 2); c.fill();
+    c.strokeStyle = '#0f172a'; c.lineWidth = 3.5;
+    [-8, 6, 18].forEach(lx => { c.beginPath(); c.moveTo(lx, 18); c.lineTo(lx - 10, 34); c.stroke(); });
+    c.restore();
+  }
 
   const D = {
-    // 51. Fox & High Grapes (sc 0: sees grapes; sc 1-2: jumps & misses; sc 3-4: walks away)
+    // 51. Fox & High Grapes
     sour_grapes(c, sc, lt, now, p) {
       sky(c, '#1e2959', '#944a63', '#fde68a', false, now);
       orb(c, 820, 320, 88, '#fffbeb', 'rgba(251,191,36,0.45)', 300);
       floor(c, H * 0.74, '#15803d', '#052e16');
-      // High vine & purple grape cluster
-      c.fillStyle = '#5c3116'; c.fillRect(680, H * 0.24, 28, H * 0.5); c.fillRect(460, H * 0.24, 260, 24);
-      c.fillStyle = '#9333ea';
-      [[520, H * 0.34], [555, H * 0.34], [538, H * 0.37], [522, H * 0.4], [552, H * 0.4], [536, H * 0.43]].forEach(([gx, gy]) => { c.beginPath(); c.arc(gx, gy, 24, 0, Math.PI * 2); c.fill(); });
-      // Fox: sc 0 stands; sc 1-2 jumps; sc 3-4 walks away left
+      // Wooden trellis + lush vine + detailed grapes
+      c.fillStyle = '#5c3116'; c.fillRect(720, H * 0.22, 34, H * 0.52); c.fillRect(430, H * 0.22, 340, 26);
+      drawLeaf(c, 500, H * 0.23, 1.3, 0.2); drawLeaf(c, 640, H * 0.23, 1.3, -0.2);
+      drawGrapes(c, 580, H * 0.28);
       const fx = sc >= 3 ? 440 - (sc - 3 + p) * 140 : 440;
-      const fy = (sc === 1 || sc === 2) ? H * 0.72 - Math.abs(Math.sin(now * 5)) * 180 : H * 0.72;
-      c.save(); c.translate(fx, fy);
-      if (sc >= 3) c.scale(-1, 1);
-      c.fillStyle = '#ea580c'; c.beginPath(); c.ellipse(0, -34, 68, 38, 0, 0, Math.PI * 2); c.fill();
-      c.beginPath(); c.arc(54, -56, 30, 0, Math.PI * 2); c.fill();
-      c.beginPath(); c.moveTo(42, -80); c.lineTo(54, -110); c.lineTo(66, -80); c.fill();
-      c.fillStyle = '#fff'; c.beginPath(); c.ellipse(-74, -44, 42, 18, -0.3, 0, Math.PI * 2); c.fill();
-      c.restore(); vig(c);
+      const fy = (sc === 1 || sc === 2) ? H * 0.73 - Math.abs(Math.sin(now * 5)) * 185 : H * 0.73;
+      drawFox(c, fx, fy, sc >= 3, sc === 1 || sc === 2);
+      vig(c);
     },
 
-    // 52. Honey Trap Fly (sc 0: flies near bowl; sc 1: lands; sc 2-4: stuck sinking)
+    // 52. Honey Trap Fly
     honey_fly(c, sc, lt, now, p) {
       sky(c, '#1c120d', '#451a03', '#140c0a', false, now);
       floor(c, H * 0.72, '#29150b', '#0d0704');
-      // Golden honey bowl
-      c.fillStyle = '#f8fafc'; c.beginPath(); c.arc(W / 2, H * 0.62, 180, 0, Math.PI); c.closePath(); c.fill();
-      c.fillStyle = '#f59e0b'; c.beginPath(); c.ellipse(W / 2, H * 0.62, 165, 36, 0, 0, Math.PI * 2); c.fill();
-      const fx = sc === 0 ? 220 + p * 260 : W / 2;
-      const fy = sc === 0 ? H * 0.42 + Math.sin(now * 6) * 20 : sc === 1 ? H * 0.56 : H * 0.59 + Math.min(1, (sc - 2 + p) * 0.5) * 22;
-      c.save(); c.translate(fx, fy);
-      const fl = sc <= 1 ? Math.sin(now * 24) * 18 : Math.sin(now * 6) * 4;
-      c.fillStyle = 'rgba(226,232,240,0.65)';
-      c.beginPath(); c.ellipse(-22, -26 + fl * 0.3, 36, 16, -0.5, 0, Math.PI * 2); c.ellipse(22, -26 + fl * 0.3, 36, 16, 0.5, 0, Math.PI * 2); c.fill();
-      c.fillStyle = '#0f172a'; c.beginPath(); c.ellipse(0, 0, 32, 22, 0, 0, Math.PI * 2); c.fill();
-      c.restore(); vig(c);
+      // Detailed terracotta honey pot with golden drips
+      shadow(c, W / 2, H * 0.75, 195, 24, 0.45);
+      c.fillStyle = '#b45309'; c.beginPath(); c.ellipse(W / 2, H * 0.65, 175, 115, 0, 0, Math.PI * 2); c.fill();
+      c.fillStyle = '#78350f'; c.beginPath(); c.ellipse(W / 2, H * 0.55, 145, 34, 0, 0, Math.PI * 2); c.fill();
+      c.fillStyle = '#facc15'; c.beginPath(); c.ellipse(W / 2, H * 0.55, 130, 26, 0, 0, Math.PI * 2); c.fill();
+      c.fillRect(W / 2 - 60, H * 0.56, 22, 54); c.fillRect(W / 2 + 40, H * 0.56, 18, 42);
+      const fx = sc === 0 ? 210 + p * 280 : W / 2;
+      const fy = sc === 0 ? H * 0.38 + Math.sin(now * 6) * 24 : sc === 1 ? H * 0.52 : H * 0.55 + Math.min(1, (sc - 2 + p) * 0.5) * 18;
+      drawFly(c, fx, fy, 1.35, sc <= 1 ? Math.sin(now * 24) * 18 : Math.sin(now * 6) * 4);
+      vig(c);
     },
 
-    // 53. Woodpecker & Plastic Tree (sc 0: lands; sc 1-3: pecks plastic; sc 4: flies off)
+    // 53. Woodpecker & Plastic Tree
     woodpecker_plastic(c, sc, lt, now, p) {
       sky(c, '#0f172a', '#1e3a5f', '#475569', false, now);
       floor(c, H * 0.74, '#1e293b', '#05080f');
-      // Rigid shiny plastic tree
-      c.fillStyle = '#64748b'; c.fillRect(620, H * 0.28, 76, H * 0.46);
-      c.fillStyle = '#38bdf8'; c.beginPath(); c.arc(658, H * 0.28, 130, 0, Math.PI * 2); c.fill();
-      const wx = sc === 0 ? 220 + p * 300 : sc <= 3 ? 545 : 545 - p * 340;
+      // Rigid shiny plastic tree with tag
+      c.fillStyle = '#64748b'; c.fillRect(640, H * 0.28, 76, H * 0.46);
+      c.fillStyle = '#38bdf8'; c.beginPath(); c.arc(678, H * 0.28, 135, 0, Math.PI * 2); c.fill();
+      c.fillStyle = 'rgba(255,255,255,0.35)'; c.beginPath(); c.arc(635, H * 0.24, 34, 0, Math.PI * 2); c.fill();
+      const wx = sc === 0 ? 220 + p * 310 : sc <= 3 ? 555 : 555 - p * 340;
       const wy = sc === 4 ? H * 0.44 - p * 120 : H * 0.48;
       const peck = (sc >= 1 && sc <= 3) ? Math.sin(now * 22) * 0.22 : 0;
       c.save(); c.translate(wx, wy); c.rotate(peck);
-      c.fillStyle = '#1e293b'; c.beginPath(); c.ellipse(0, 0, 44, 28, -0.3, 0, Math.PI * 2); c.fill();
-      c.fillStyle = '#ef4444'; c.beginPath(); c.arc(28, -22, 20, 0, Math.PI * 2); c.fill();
-      c.fillStyle = '#facc15'; c.beginPath(); c.moveTo(46, -24); c.lineTo(84, -18); c.lineTo(46, -12); c.closePath(); c.fill();
+      c.fillStyle = '#0f172a'; c.beginPath(); c.ellipse(0, 0, 52, 32, -0.35, 0, Math.PI * 2); c.fill();
+      c.fillStyle = '#f8fafc'; c.beginPath(); c.ellipse(6, 8, 34, 18, -0.35, 0, Math.PI * 2); c.fill();
+      c.fillStyle = '#dc2626'; c.beginPath(); c.arc(34, -28, 24, 0, Math.PI * 2); c.fill();
+      c.fillStyle = '#facc15'; c.beginPath(); c.moveTo(52, -32); c.lineTo(96, -24); c.lineTo(52, -16); c.closePath(); c.fill();
+      eyes(c, 36, -30, 0, 6);
       c.restore(); vig(c);
     },
 
@@ -85,155 +161,170 @@
       sky(c, '#161b33', '#293252', '#1e293b', false, now);
       floor(c, H * 0.72, '#452814', '#1a0e06');
       // Milk bowl
-      c.fillStyle = '#ef4444'; c.beginPath(); c.roundRect(220, H * 0.66, 170, 56, 16); c.fill();
-      c.fillStyle = '#fff'; c.fillRect(236, H * 0.65, 138, 14);
-      // Cat with tightly shut eyes
-      c.save(); c.translate(450, H * 0.68);
-      c.fillStyle = '#f59e0b'; c.beginPath(); c.ellipse(0, -32, 68, 42, 0, 0, Math.PI * 2); c.fill();
-      c.beginPath(); c.arc(-58, -52, 34, 0, Math.PI * 2); c.fill();
-      c.strokeStyle = '#0f172a'; c.lineWidth = 4; c.beginPath(); c.moveTo(-76, -54); c.lineTo(-60, -54); c.stroke(); // closed eyes!
-      c.restore();
-      // Watching silhouettes appearing behind in sc 1-4
+      c.fillStyle = '#dc2626'; c.beginPath(); c.roundRect(190, H * 0.66, 170, 56, 16); c.fill();
+      c.fillStyle = '#fff'; c.beginPath(); c.ellipse(275, H * 0.66, 76, 14, 0, 0, Math.PI * 2); c.fill();
+      // Detailed Striped Cat with tightly shut eyes + whiskers + curled tail
+      c.save(); c.translate(450, H * 0.7);
+      shadow(c, 0, 10, 95, 16, 0.4);
+      c.strokeStyle = '#d97706'; c.lineWidth = 18; c.lineCap = 'round';
+      c.beginPath(); c.moveTo(58, -32); c.quadraticCurveTo(118, -68, 92, -116); c.stroke();
+      c.fillStyle = '#f59e0b'; c.beginPath(); c.ellipse(0, -36, 72, 44, 0, 0, Math.PI * 2); c.fill();
+      c.save(); c.translate(-62, -62);
+      c.beginPath(); c.moveTo(-28, -18); c.lineTo(-34, -58); c.lineTo(-4, -28); c.fill();
+      c.beginPath(); c.moveTo(4, -28); c.lineTo(28, -58); c.lineTo(28, -18); c.fill();
+      c.beginPath(); c.arc(0, 0, 38, 0, Math.PI * 2); c.fill();
+      eyes(c, -4, -6, 14, 8, 'shut');
+      c.fillStyle = '#fda4af'; c.beginPath(); c.arc(-8, 6, 5, 0, Math.PI * 2); c.fill();
+      c.strokeStyle = '#fef3c7'; c.lineWidth = 2.5;
+      c.beginPath(); c.moveTo(-24, 6); c.lineTo(-48, 2); c.moveTo(-24, 12); c.lineTo(-48, 16); c.stroke();
+      c.restore(); c.restore();
       const cnt = sc === 0 ? 0 : Math.min(3, sc);
       for (let i = 0; i < cnt; i++) {
-        c.fillStyle = '#cbd5e1'; c.beginPath(); c.arc(680 + i * 110, H * 0.48, 28, 0, Math.PI * 2); c.fill();
-        c.fillRect(656 + i * 110, H * 0.52, 48, 120);
+        c.fillStyle = '#cbd5e1'; c.beginPath(); c.arc(700 + i * 110, H * 0.48, 28, 0, Math.PI * 2); c.fill();
+        c.fillRect(676 + i * 110, H * 0.52, 48, 120);
       }
       vig(c);
     },
 
-    // 55. Crow With Peacock Feathers (sc 0: puts on feathers; sc 1-2: struts; sc 3-4: feathers fall off)
+    // 55. Crow With Peacock Feathers
     crow_feathers(c, sc, lt, now, p) {
       sky(c, '#0b3c68', '#2596be', '#fef3c7', false, now);
       floor(c, H * 0.74, '#15803d', '#052e16');
       const cx = W / 2, cy = H * 0.68;
       if (sc <= 2) {
-        [-0.5, -0.25, 0, 0.25, 0.5].forEach(a => {
-          c.save(); c.translate(cx - 24, cy - 30); c.rotate(a);
-          c.strokeStyle = '#10b981'; c.lineWidth = 8; c.beginPath(); c.moveTo(0, 0); c.lineTo(-90, -110); c.stroke();
-          c.fillStyle = '#1d4ed8'; c.beginPath(); c.arc(-90, -110, 16, 0, Math.PI * 2); c.fill();
+        [-0.55, -0.28, 0, 0.28, 0.55].forEach(a => {
+          c.save(); c.translate(cx - 24, cy - 35); c.rotate(a);
+          c.strokeStyle = '#10b981'; c.lineWidth = 8; c.beginPath(); c.moveTo(0, 0); c.lineTo(-90, -135); c.stroke();
+          c.fillStyle = '#1d4ed8'; c.beginPath(); c.arc(-90, -135, 18, 0, Math.PI * 2); c.fill();
+          c.fillStyle = '#fde047'; c.beginPath(); c.arc(-90, -135, 8, 0, Math.PI * 2); c.fill();
           c.restore();
         });
       } else {
-        // Feathers falling down
-        [-60, 0, 60].forEach((dx, i) => {
+        [-65, 0, 65].forEach((dx, i) => {
           c.fillStyle = '#10b981'; c.beginPath(); c.ellipse(cx + dx, H * 0.55 + p * 180 + i * 20, 14, 34, 0.4, 0, Math.PI * 2); c.fill();
         });
       }
-      c.fillStyle = '#0f172a'; c.beginPath(); c.ellipse(cx, cy - 28, 48, 34, 0, 0, Math.PI * 2); c.fill();
-      c.beginPath(); c.arc(cx + 34, cy - 58, 24, 0, Math.PI * 2); c.fill();
-      c.fillStyle = '#facc15'; c.beginPath(); c.moveTo(cx + 54, cy - 62); c.lineTo(cx + 84, cy - 54); c.lineTo(cx + 54, cy - 48); c.closePath(); c.fill();
+      shadow(c, cx, cy + 10, 72, 14, 0.4);
+      c.fillStyle = '#0f172a'; c.beginPath(); c.ellipse(cx, cy - 32, 54, 38, -0.1, 0, Math.PI * 2); c.fill();
+      c.beginPath(); c.arc(cx + 38, cy - 66, 28, 0, Math.PI * 2); c.fill();
+      c.fillStyle = '#facc15'; c.beginPath(); c.moveTo(cx + 60, cy - 72); c.lineTo(cx + 96, cy - 62); c.lineTo(cx + 60, cy - 54); c.closePath(); c.fill();
+      eyes(c, cx + 44, cy - 70, 0, 7);
       vig(c);
     },
 
-    // 56. Dog & Bone Shadow (sc 0-1: walks bridge with bone; sc 2: sees reflection; sc 3-4: drops bone!)
+    // 56. Dog & Bone Shadow
     dog_shadow(c, sc, lt, now, p) {
       sky(c, '#1e2959', '#3b6285', '#fde68a', false, now);
       floor(c, H * 0.68, '#0284c7', '#082f49');
-      // Wooden bridge
       c.fillStyle = '#5c3116'; c.fillRect(0, H * 0.56, W, 32);
       const dx = sc === 0 ? 220 + p * 260 : W / 2;
       c.save(); c.translate(dx, H * 0.54);
-      c.fillStyle = '#b45309'; c.beginPath(); c.ellipse(0, -34, 68, 38, 0, 0, Math.PI * 2); c.fill();
-      c.beginPath(); c.arc(54, -56, 30, 0, Math.PI * 2); c.fill();
-      if (sc <= 2) { c.fillStyle = '#f8fafc'; c.fillRect(66, -48, 48, 14); }
+      c.fillStyle = '#b45309'; c.beginPath(); c.ellipse(0, -36, 70, 40, 0, 0, Math.PI * 2); c.fill();
+      c.fillRect(-52, -16, 18, 30); c.fillRect(28, -16, 18, 30);
+      c.beginPath(); c.arc(58, -62, 32, 0, Math.PI * 2); c.fill();
+      c.fillStyle = '#78350f'; c.beginPath(); c.ellipse(42, -58, 12, 24, 0.25, 0, Math.PI * 2); c.fill(); // floppy ear
+      eyes(c, 66, -68, 0, 7);
+      if (sc <= 2) {
+        c.fillStyle = '#f8fafc'; c.fillRect(72, -48, 52, 12);
+        c.beginPath(); c.arc(72, -48, 8, 0, Math.PI * 2); c.arc(72, -36, 8, 0, Math.PI * 2); c.arc(124, -48, 8, 0, Math.PI * 2); c.arc(124, -36, 8, 0, Math.PI * 2); c.fill();
+      }
       c.restore();
-      // Falling bone in sc 3-4
       if (sc >= 3) {
         const by = H * 0.58 + Math.min(1, (sc - 3 + p) * 0.8) * 200;
-        c.fillStyle = '#f8fafc'; c.fillRect(dx + 58, by, 48, 14);
+        c.fillStyle = '#f8fafc'; c.fillRect(dx + 64, by, 52, 12);
       }
-      // Reflection in water
-      c.fillStyle = 'rgba(180,83,9,0.45)'; c.beginPath(); c.ellipse(dx, H * 0.78, 68, 28, 0, 0, Math.PI * 2); c.fill();
+      c.fillStyle = 'rgba(180,83,9,0.4)'; c.beginPath(); c.ellipse(dx, H * 0.78, 68, 28, 0, 0, Math.PI * 2); c.fill();
       vig(c);
     },
 
-    // 57. Porcupine Cold (sc 0: shivering apart; sc 1: too close hurts; sc 2-4: ideal gap!)
+    // 57. Porcupine Cold
     porcupine_cold(c, sc, lt, now, p) {
       sky(c, '#0f172a', '#1e3a8a', '#bae6fd', true, now);
       floor(c, H * 0.74, '#e2e8f0', '#64748b');
-      const gap = sc === 0 ? 280 : sc === 1 ? 70 : 145;
+      const gap = sc === 0 ? 280 : sc === 1 ? 75 : 155;
       [-1, 1].forEach(dir => {
         const px = W / 2 + dir * gap;
-        c.save(); c.translate(px, H * 0.72);
-        c.fillStyle = '#451a03'; c.beginPath(); c.arc(0, -24, 56, Math.PI, 0); c.closePath(); c.fill();
+        c.save(); c.translate(px, H * 0.72); if (dir === 1) c.scale(-1, 1);
         c.strokeStyle = '#fde68a'; c.lineWidth = 5;
-        for (let a = 0.3; a < Math.PI - 0.3; a += 0.35) { c.beginPath(); c.moveTo(0, -24); c.lineTo(Math.cos(a) * -86, -24 - Math.sin(a) * 86); c.stroke(); }
+        for (let a = 0.25; a < Math.PI - 0.25; a += 0.28) { c.beginPath(); c.moveTo(-10, -24); c.lineTo(-10 - Math.cos(a) * 92, -24 - Math.sin(a) * 92); c.stroke(); }
+        c.fillStyle = '#78350f'; c.beginPath(); c.arc(0, -24, 58, Math.PI, 0); c.closePath(); c.fill();
+        c.fillStyle = '#f5d0a9'; c.beginPath(); c.ellipse(54, -22, 24, 18, 0, 0, Math.PI * 2); c.fill();
+        c.fillStyle = '#0f172a'; c.beginPath(); c.arc(76, -24, 6, 0, Math.PI * 2); c.fill();
+        eyes(c, 48, -32, 0, 6);
         c.restore();
       });
       if (sc >= 2) orb(c, W / 2, H * 0.62, 22, '#fef08a', 'rgba(251,191,36,0.45)', 180);
       vig(c);
     },
 
-    // 58. Fly & Glass Window (sc 0-2: hits glass; sc 3-4: spots open door on right & exits)
+    // 58. Fly & Glass Window
     fly_glass(c, sc, lt, now, p) {
       sky(c, '#0f172a', '#1e293b', '#090d16', false, now);
-      // Glass window on left, open bright door on right
       c.strokeStyle = '#38bdf8'; c.lineWidth = 12; c.strokeRect(140, H * 0.34, 340, 420);
       c.fillStyle = 'rgba(186,230,253,0.14)'; c.fillRect(140, H * 0.34, 340, 420);
       c.fillStyle = '#fef08a'; c.fillRect(660, H * 0.34, 240, 420);
       const fx = sc <= 2 ? 310 + Math.sin(now * 16) * 20 : 310 + (sc - 3 + p) * 260;
       const fy = H * 0.54 + Math.cos(now * 10) * 18;
-      c.fillStyle = '#0f172a'; c.beginPath(); c.arc(fx, fy, 22, 0, Math.PI * 2); c.fill();
+      drawFly(c, fx, fy, 1.15, Math.sin(now * 20) * 14);
       vig(c);
     },
 
-    // 59. Snake & Saw (sc 0: crawls near saw; sc 1-3: bites saw; sc 4: backs off)
+    // 59. Snake & Saw
     snake_saw(c, sc, lt, now, p) {
       sky(c, '#1c120d', '#2d1b14', '#090605', false, now);
       floor(c, H * 0.74, '#3b2416', '#0d0704');
-      // Steel saw blade
       c.fillStyle = '#94a3b8'; c.fillRect(520, H * 0.62, 320, 48);
       for (let x = 520; x < 840; x += 28) { c.beginPath(); c.moveTo(x, H * 0.62); c.lineTo(x + 14, H * 0.59); c.lineTo(x + 28, H * 0.62); c.fill(); }
       const sx = sc === 0 ? 220 + p * 180 : sc <= 3 ? 470 + Math.sin(now * 14) * 15 : 420 - p * 180;
       c.strokeStyle = '#22c55e'; c.lineWidth = 34; c.lineCap = 'round';
       c.beginPath(); c.moveTo(sx - 220, H * 0.7); c.quadraticCurveTo(sx - 100, H * 0.62, sx, H * 0.65); c.stroke();
-      if (sc >= 1 && sc <= 3) { c.fillStyle = '#ef4444'; c.beginPath(); c.arc(sx + 16, H * 0.65, 14, 0, Math.PI * 2); c.fill(); }
+      c.fillStyle = '#16a34a'; c.beginPath(); c.ellipse(sx + 10, H * 0.65, 28, 18, 0, 0, Math.PI * 2); c.fill();
+      eyes(c, sx + 12, H * 0.64, 0, 6);
+      if (sc >= 1 && sc <= 3) { c.fillStyle = '#ef4444'; c.beginPath(); c.arc(sx + 34, H * 0.66, 12, 0, Math.PI * 2); c.fill(); }
       vig(c);
     },
 
-    // 60. Ostrich Head in Sand (sc 0: sees storm; sc 1-3: hides head; sc 4: storm arrives!)
+    // 60. Ostrich Head in Sand
     ostrich_sand(c, sc, lt, now, p) {
       sky(c, '#1e293b', '#475569', '#94a3b8', false, now);
       floor(c, H * 0.72, '#d97706', '#78350f');
-      // Approaching storm cloud
       const cx = sc === 0 ? 120 : 120 + (sc + p) * 160;
       c.fillStyle = '#0f172a'; c.beginPath(); c.arc(cx, H * 0.28, 120, 0, Math.PI * 2); c.arc(cx + 100, H * 0.3, 95, 0, Math.PI * 2); c.fill();
-      // Ostrich
-      c.fillStyle = '#334155'; c.beginPath(); c.ellipse(680, H * 0.62, 74, 52, 0, 0, Math.PI * 2); c.fill();
+      c.strokeStyle = '#fda4af'; c.lineWidth = 14;
+      c.beginPath(); c.moveTo(660, H * 0.64); c.lineTo(650, H * 0.73); c.moveTo(705, H * 0.64); c.lineTo(715, H * 0.73); c.stroke();
+      c.fillStyle = '#334155'; c.beginPath(); c.ellipse(680, H * 0.61, 78, 54, 0, 0, Math.PI * 2); c.fill();
       c.strokeStyle = '#fda4af'; c.lineWidth = 18; c.beginPath();
-      if (sc === 0) { c.moveTo(630, H * 0.6); c.lineTo(600, H * 0.44); }
-      else { c.moveTo(630, H * 0.6); c.lineTo(570, H * 0.75); }
-      c.stroke(); vig(c);
+      if (sc === 0) { c.moveTo(620, H * 0.59); c.lineTo(595, H * 0.43); c.stroke(); c.fillStyle = '#fda4af'; c.beginPath(); c.arc(592, H * 0.42, 20, 0, Math.PI * 2); c.fill(); eyes(c, 586, H * 0.41, 0, 6); }
+      else { c.moveTo(620, H * 0.59); c.lineTo(570, H * 0.75); c.stroke(); }
+      vig(c);
     },
 
-    // 61. Bamboo 5 Years (sc 0-2: roots growing down; sc 3-4: shoots up!)
+    // 61. Bamboo 5 Years
     bamboo_years(c, sc, lt, now, p) {
       sky(c, '#064e3b', '#0f766e', '#fef08a', false, now);
       floor(c, H * 0.56, '#451a03', '#1a0b02');
-      // Deep underground roots growing in sc 0-2
       const rootD = Math.min(1, (sc + p) / 2.5);
       c.strokeStyle = '#d97706'; c.lineWidth = 10;
       for (let i = -2; i <= 2; i++) { c.beginPath(); c.moveTo(W / 2, H * 0.56); c.quadraticCurveTo(W / 2 + i * 60, H * 0.68, W / 2 + i * 110 * rootD, H * 0.56 + 260 * rootD); c.stroke(); }
-      // Sudden bamboo shoot in sc 3-4
       if (sc >= 3) {
         const bh = ((sc - 3 + p) / 2) * 440;
         c.fillStyle = '#22c55e'; c.fillRect(W / 2 - 22, H * 0.56 - bh, 44, bh);
+        drawLeaf(c, W / 2 + 22, H * 0.56 - bh * 0.7, 1.1, -0.3);
       }
       vig(c);
     },
 
-    // 62. Caterpillar & Leaf (sc 0-4: eats leaf bite by bite -> grows)
+    // 62. Caterpillar & Leaf
     caterpillar_leaf(c, sc, lt, now, p) {
       sky(c, '#064e3b', '#15803d', '#fde68a', false, now);
-      // Leaf getting eaten progressively
       c.fillStyle = '#4ade80'; c.beginPath(); c.ellipse(W / 2 + 120, H * 0.58, 220 * (1 - (sc + p) * 0.12), 110, 0, 0, Math.PI * 2); c.fill();
       const sz = 28 + (sc + p) * 6;
       for (let i = 0; i < 4; i++) { c.fillStyle = i % 2 === 0 ? '#facc15' : '#eab308'; c.beginPath(); c.arc(320 + i * 44, H * 0.58 + Math.sin(now * 6 + i) * 8, sz, 0, Math.PI * 2); c.fill(); }
+      eyes(c, 464, H * 0.56, 0, 7);
       vig(c);
     },
 
-    // 63. Acorn to Oak (sc 0: tiny seed; sc 1-2: sapling; sc 3-4: huge tree)
+    // 63. Acorn to Oak
     acorn_oak(c, sc, lt, now, p) {
       sky(c, '#1e2959', '#2596be', '#fde68a', false, now);
       orb(c, 820, 300, 88, '#fffbeb', 'rgba(251,191,36,0.45)', 300);
@@ -244,7 +335,7 @@
       vig(c);
     },
 
-    // 64. River & Rock (water smoothing rock over sc 0..4)
+    // 64. River & Rock
     river_rock(c, sc, lt, now, p) {
       sky(c, '#0e1b33', '#1e40af', '#7dd3fc', false, now);
       floor(c, H * 0.62, '#0284c7', '#082f49');
@@ -255,22 +346,24 @@
       vig(c);
     },
 
-    // 65. Eagle Above Storm (sc 0-1: storm below; sc 2-4: eagle climbs above clouds into sun)
+    // 65. Eagle Above Storm
     eagle_storm(c, sc, lt, now, p) {
       sky(c, '#0f172a', '#1e293b', '#334155', false, now);
       orb(c, W / 2, 260, 96, '#fffbeb', 'rgba(251,191,36,0.55)', 360);
-      // Dark storm clouds in lower half
       c.fillStyle = '#334155';
       [200, 480, 760].forEach(x => { c.beginPath(); c.arc(x, H * 0.66, 170, 0, Math.PI * 2); c.fill(); });
       const ey = H * 0.72 - ((sc + p) / 4.8) * 620;
       const fl = Math.sin(now * 7) * 32;
-      c.fillStyle = '#78350f'; c.beginPath(); c.ellipse(W / 2, ey, 48, 28, 0, 0, Math.PI * 2); c.fill();
+      c.fillStyle = '#78350f'; c.beginPath(); c.ellipse(W / 2, ey, 52, 30, 0, 0, Math.PI * 2); c.fill();
+      c.fillStyle = '#f8fafc'; c.beginPath(); c.arc(W / 2 + 44, ey - 10, 22, 0, Math.PI * 2); c.fill();
+      c.fillStyle = '#facc15'; c.beginPath(); c.moveTo(W / 2 + 64, ey - 12); c.lineTo(W / 2 + 88, ey - 4); c.lineTo(W / 2 + 64, ey + 2); c.fill();
+      c.fillStyle = '#78350f';
       c.beginPath(); c.moveTo(W / 2 - 20, ey); c.quadraticCurveTo(W / 2 - 110, ey - 70 + fl, W / 2 - 170, ey + fl); c.lineTo(W / 2, ey + 14); c.fill();
       c.beginPath(); c.moveTo(W / 2 + 20, ey); c.quadraticCurveTo(W / 2 + 110, ey - 70 + fl, W / 2 + 170, ey + fl); c.lineTo(W / 2, ey + 14); c.fill();
       vig(c);
     },
 
-    // 66. Gold in Fire (sc 0: muddy rock; sc 1-2: fire burns dirt; sc 3-4: shining pure gold!)
+    // 66. Gold in Fire
     gold_fire(c, sc, lt, now, p) {
       sky(c, '#1c0f0a', '#451a03', '#090504', false, now);
       floor(c, H * 0.74, '#29150b', '#0a0503');
@@ -281,7 +374,7 @@
       vig(c);
     },
 
-    // 67. Wheel in Mud (sc 0-2: spins sinking; sc 3-4: wooden plank placed -> drives out!)
+    // 67. Wheel in Mud
     wheel_mud(c, sc, lt, now, p) {
       sky(c, '#1e293b', '#334155', '#0f172a', false, now);
       floor(c, H * 0.7, '#451a03', '#1a0b02');
@@ -290,6 +383,7 @@
       const wy = sc <= 2 ? H * 0.7 : H * 0.65;
       c.save(); c.translate(wx, wy); c.rotate(now * 6);
       c.strokeStyle = '#94a3b8'; c.lineWidth = 22; c.beginPath(); c.arc(0, 0, 96, 0, Math.PI * 2); c.stroke();
+      for (let i = 0; i < 4; i++) { c.rotate(Math.PI / 4); c.lineWidth = 10; c.beginPath(); c.moveTo(-90, 0); c.lineTo(90, 0); c.stroke(); }
       c.restore(); vig(c);
     },
 
@@ -309,7 +403,7 @@
       vig(c);
     },
 
-    // 69. Hammer & Chisel (sc 0-1: rough block; sc 2-4: carefully sculpted statue!)
+    // 69. Hammer & Chisel
     hammer_chisel(c, sc, lt, now, p) {
       sky(c, '#141b2d', '#283655', '#0f172a', false, now);
       floor(c, H * 0.74, '#334155', '#0b0f19');
@@ -320,42 +414,50 @@
       vig(c);
     },
 
-    // 70. Squirrel & Winter (sc 0-1: gathers acorns; sc 2-4: snowy outside, cozy inside!)
+    // 70. Squirrel & Winter
     squirrel_winter(c, sc, lt, now, p) {
       sky(c, sc >= 2 ? '#1e3a8a' : '#7c2d12', sc >= 2 ? '#60a5fa' : '#d97706', '#fde68a', false, now);
       floor(c, H * 0.74, sc >= 2 ? '#f8fafc' : '#78350f', '#1e293b');
       c.fillStyle = '#451a03'; c.fillRect(620, H * 0.28, 180, H * 0.46);
-      c.fillStyle = '#f59e0b'; c.beginPath(); c.arc(710, H * 0.54, 58, 0, Math.PI * 2); c.fill();
+      c.fillStyle = '#f59e0b'; c.beginPath(); c.arc(710, H * 0.54, 62, 0, Math.PI * 2); c.fill();
       const sx = sc <= 1 ? 240 + p * 320 : 710;
-      c.fillStyle = '#ea580c'; c.beginPath(); c.arc(sx, sc <= 1 ? H * 0.7 : H * 0.55, 34, 0, Math.PI * 2); c.fill();
+      const sy = sc <= 1 ? H * 0.7 : H * 0.55;
+      c.fillStyle = '#ea580c'; c.beginPath(); c.ellipse(sx, sy, 34, 26, 0, 0, Math.PI * 2); c.fill();
+      c.beginPath(); c.ellipse(sx - 34, sy - 24, 20, 38, -0.4, 0, Math.PI * 2); c.fill();
+      eyes(c, sx + 18, sy - 8, 0, 5);
       vig(c);
     },
 
-    // 71. Eagle With Chickens (sc 0-2: on ground with chickens; sc 3-4: spreads wings & flies!)
+    // 71. Eagle With Chickens
     eagle_chickens(c, sc, lt, now, p) {
       sky(c, '#0b3c68', '#2596be', '#fde68a', false, now);
       floor(c, H * 0.74, '#15803d', '#052e16');
-      [220, 380, 760].forEach(x => { c.fillStyle = '#f8fafc'; c.beginPath(); c.arc(x, H * 0.71, 32, 0, Math.PI * 2); c.fill(); });
+      [220, 380, 760].forEach(x => {
+        c.fillStyle = '#f8fafc'; c.beginPath(); c.arc(x, H * 0.71, 32, 0, Math.PI * 2); c.fill();
+        c.fillStyle = '#ef4444'; c.beginPath(); c.arc(x, H * 0.67, 10, 0, Math.PI * 2); c.fill();
+      });
       const ey = sc <= 2 ? H * 0.7 : H * 0.7 - (sc - 3 + p) * 240;
-      c.fillStyle = '#78350f'; c.beginPath(); c.ellipse(W / 2, ey, 52, 34, 0, 0, Math.PI * 2); c.fill();
+      c.fillStyle = '#78350f'; c.beginPath(); c.ellipse(W / 2, ey, 54, 34, 0, 0, Math.PI * 2); c.fill();
+      c.fillStyle = '#f8fafc'; c.beginPath(); c.arc(W / 2 + 42, ey - 14, 22, 0, Math.PI * 2); c.fill();
       if (sc >= 3) {
         const fl = Math.sin(now * 8) * 28;
-        c.beginPath(); c.moveTo(W / 2, ey); c.lineTo(W / 2 - 150, ey - 50 + fl); c.lineTo(W / 2 + 150, ey - 50 + fl); c.fill();
+        c.fillStyle = '#78350f'; c.beginPath(); c.moveTo(W / 2, ey); c.lineTo(W / 2 - 155, ey - 55 + fl); c.lineTo(W / 2 + 155, ey - 55 + fl); c.fill();
       }
       vig(c);
     },
 
-    // 72. Crushed Rupee Note (sc 0-2: stepped on/crumpled; sc 3-4: lifted & still shines!)
+    // 72. Crushed Rupee Note
     coin_crushed(c, sc, lt, now, p) {
       sky(c, '#0f172a', '#1e293b', '#05080f', false, now);
       floor(c, H * 0.74, '#334155', '#0b0f19');
-      const ny = sc <= 2 ? H * 0.66 : H * 0.66 - (sc - 3 + p) * 140;
-      c.fillStyle = '#22c55e'; c.beginPath(); c.roundRect(W / 2 - 170, ny, 340, 160, 16); c.fill();
-      c.fillStyle = '#fff'; c.font = '900 64px sans-serif'; c.textAlign = 'center'; c.fillText('₹500', W / 2, ny + 100);
+      const ny = sc <= 2 ? H * 0.62 : H * 0.62 - (sc - 3 + p) * 160;
+      c.fillStyle = '#16a34a'; c.strokeStyle = '#bbf7d0'; c.lineWidth = 6;
+      c.beginPath(); c.roundRect(W / 2 - 185, ny, 370, 175, 16); c.fill(); c.stroke();
+      c.fillStyle = '#fff'; c.font = '900 68px sans-serif'; c.textAlign = 'center'; c.fillText('₹500', W / 2, ny + 108);
       vig(c);
     },
 
-    // 73. Sun Behind Dark Cloud (sc 0: bright; sc 1-2: cloud blocks; sc 3-4: cloud clears!)
+    // 73. Sun Behind Dark Cloud
     sun_cloud(c, sc, lt, now, p) {
       sky(c, sc === 1 || sc === 2 ? '#1e293b' : '#1e3a8a', sc === 1 || sc === 2 ? '#334155' : '#f59e0b', '#fde68a', false, now);
       orb(c, W / 2, H * 0.44, 120, '#fffbeb', 'rgba(251,191,36,0.65)', 380);
@@ -364,25 +466,25 @@
       vig(c);
     },
 
-    // 74. Violin Broken String (sc 0-1: string snaps; sc 2-4: plays golden music notes!)
+    // 74. Violin Broken String
     violin_broken(c, sc, lt, now, p) {
       sky(c, '#1c120d', '#3b1d0b', '#0f0805', false, now);
-      c.fillStyle = '#b45309'; c.beginPath(); c.ellipse(W / 2, H * 0.58, 130, 175, 0, 0, Math.PI * 2); c.fill();
-      c.fillStyle = '#451a03'; c.fillRect(W / 2 - 22, H * 0.24, 44, 240);
+      c.fillStyle = '#b45309'; c.beginPath(); c.ellipse(W / 2, H * 0.62, 130, 120, 0, 0, Math.PI * 2); c.fill();
+      c.beginPath(); c.ellipse(W / 2, H * 0.48, 95, 95, 0, 0, Math.PI * 2); c.fill();
+      c.fillStyle = '#451a03'; c.fillRect(W / 2 - 22, H * 0.22, 44, 240);
       c.strokeStyle = '#fde047'; c.lineWidth = 4;
       [-12, -4, 4, 12].forEach((dx, i) => {
         if (i === 3 && sc >= 1) return;
-        c.beginPath(); c.moveTo(W / 2 + dx, H * 0.26); c.lineTo(W / 2 + dx, H * 0.68); c.stroke();
+        c.beginPath(); c.moveTo(W / 2 + dx, H * 0.24); c.lineTo(W / 2 + dx, H * 0.68); c.stroke();
       });
       if (sc >= 2) orb(c, W / 2, H * 0.46, 36, '#fef08a', 'rgba(250,204,21,0.55)', 280);
       vig(c);
     },
 
-    // 75. Salt vs Sugar Ant (sc 0-1: tastes salt on left & turns; sc 2-4: goes to sugar!)
+    // 75. Salt vs Sugar Ant
     salt_sugar_ant(c, sc, lt, now, p) {
       sky(c, '#141b2d', '#283655', '#0f172a', false, now);
       floor(c, H * 0.72, '#334155', '#0b0f19');
-      // Two white bowls
       c.fillStyle = '#ef4444'; c.fillRect(190, H * 0.64, 180, 72);
       c.fillStyle = '#22c55e'; c.fillRect(710, H * 0.64, 180, 72);
       c.fillStyle = '#f8fafc'; c.beginPath(); c.arc(280, H * 0.64, 70, Math.PI, 0); c.arc(800, H * 0.64, 70, Math.PI, 0); c.fill();
