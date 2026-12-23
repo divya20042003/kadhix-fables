@@ -322,10 +322,10 @@
       drawClayJar(c, jarX, jarY, 178, 152, '#fde047');
 
       // === Adorable Fully-Illustrated Monkey! ===
-      const trapped = sc <= 2;
+      const trapped = sc === 2 || sc === 3;
       const pull = trapped ? Math.sin(now * 9.5) * 14 : 0;
-      const mx = sc >= 4 ? 300 - p * 40 : 345;
-      const my = (sc >= 4 ? H * 0.56 - Math.abs(Math.sin(now * 4)) * 34 : H * 0.56 - pull);
+      const mx = sc === 0 ? 255 : sc >= 4 ? 300 - p * 40 : 345;
+      const my = sc >= 4 ? H * 0.56 - Math.abs(Math.sin(now * 4)) * 34 : H * 0.56 - pull;
 
       c.save(); c.translate(mx, my);
       // Contact shadow when perched beside jar
@@ -395,13 +395,17 @@
       }
       c.restore();
 
-      // Right arm reaching straight INTO the narrow clay jar mouth (trapped) OR pulled free waving open palm!
+      // Right arm: sc 0 = curious reach toward jar; sc 1 = slides into jar; sc 2-3 = trapped fist; sc 4 = free!
       c.strokeStyle = '#6e3d1d'; c.lineWidth = 32; c.lineCap = 'round'; c.lineJoin = 'round';
-      if (trapped) {
+      if (sc === 0) {
+        c.beginPath(); c.moveTo(46, 32); c.lineTo(145, -10); c.lineTo(205, -35); c.stroke();
+        c.fillStyle = '#f2cfa9'; c.beginPath(); c.arc(212, -38, 21, 0, Math.PI * 2); c.fill();
+      } else if (sc === 1) {
+        const reachY = -45 + Math.min(1, p * 1.2) * 127;
+        c.beginPath(); c.moveTo(46, 32); c.lineTo(175, -18); c.lineTo(212, reachY); c.stroke();
+        if (reachY < 20) { c.fillStyle = '#f2cfa9'; c.beginPath(); c.arc(212, reachY, 21, 0, Math.PI * 2); c.fill(); }
+      } else if (trapped) {
         c.beginPath(); c.moveTo(46, 32); c.lineTo(175, -18); c.lineTo(212, 82); c.stroke();
-      } else if (sc === 3) {
-        c.beginPath(); c.moveTo(46, 32); c.lineTo(155, -28); c.lineTo(182, -108); c.stroke();
-        c.fillStyle = '#f2cfa9'; c.beginPath(); c.arc(182, -118, 22, 0, Math.PI * 2); c.fill();
       } else {
         // Celebrating free open hand!
         c.beginPath(); c.moveTo(46, 32); c.lineTo(126, -42); c.lineTo(148, -124); c.stroke();
