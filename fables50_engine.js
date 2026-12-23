@@ -24,6 +24,24 @@
     hourglass_sand: 'phone_off_tea', tea_cup_overflow: 'mentor_listen', lock_key: 'calm_talk',
     two_trees_root: 'share_umbrella', lantern_path: 'walk_light', book_pages: 'new_page',
     coin_jar: 'save_coin', mirror_crack: 'trust_gossip',
+    // Batch 2 (51-100)
+    sour_grapes: 'criticism_steps', honey_fly: 'walk_away', woodpecker_plastic: 'open_door',
+    cat_milk_eyes: 'check_map', crow_feathers: 'remove_mask', dog_shadow: 'open_hand',
+    porcupine_cold: 'desk_boundary', fly_glass: 'open_door', snake_saw: 'drop_stone',
+    ostrich_sand: 'check_map', bamboo_years: 'water_plant', caterpillar_leaf: 'study_desk',
+    acorn_oak: 'water_plant', river_rock: 'silent_climb', eagle_storm: 'sunrise_stand',
+    gold_fire: 'egg_crisis', wheel_mud: 'check_map', bonsai_pot: 'open_door',
+    hammer_chisel: 'study_desk', squirrel_winter: 'save_coin', eagle_chickens: 'break_chain',
+    coin_crushed: 'ignored_shine', sun_cloud: 'sunrise_stand', violin_broken: 'quiet_builder',
+    salt_sugar_ant: 'choose_audio', mirror_mud: 'calm_breath', lighthouse_fog: 'walk_light',
+    magnet_dust: 'choose_audio', feather_stone: 'calm_talk', bell_silent: 'break_chain',
+    frogs_cream: 'criticism_steps', fish_upstream: 'sunrise_stand', axe_sharp: 'mentor_listen',
+    domino_tiny: 'study_desk', boat_hole: 'desk_boundary', match_box: 'calm_talk',
+    parrot_open: 'open_door', clock_hands: 'work_life_balance', bridge_burn: 'calm_talk',
+    anchor_ship: 'drop_stone', two_buckets: 'window_view', candle_share: 'help_neighbor',
+    glass_hold: 'drop_stone', echo_mountain: 'calm_talk', key_bunch: 'new_page',
+    roots_leaves: 'share_help', paper_plane: 'criticism_steps', door_knock: 'study_desk',
+    sandcastle_wave: 'rest_sofa', compass_heart: 'check_map',
   };
 
   function sky(c, a, b, d) {
