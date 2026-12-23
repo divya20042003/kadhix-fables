@@ -34,6 +34,26 @@
     c.fillStyle = '#fef08a';
     c.beginPath(); c.moveTo(x, y - 42 * s); c.quadraticCurveTo(x + 14 * s + w * 0.5, y - 12 * s, x, y); c.quadraticCurveTo(x - 14 * s + w * 0.5, y - 12 * s, x, y - 42 * s); c.fill();
   }
+  function miniPerson(c, x, y, sc, pose, now, shirt = '#1d4ed8', faceLeft = false) {
+    c.save(); c.translate(x, y); c.scale(faceLeft ? -sc : sc, sc);
+    c.lineCap = 'round';
+    const st = pose === 'walk' ? Math.sin(now * 5) * 16 : 0;
+    const hipY = pose === 'sit' ? -54 : -84;
+    c.strokeStyle = '#0f172a'; c.lineWidth = 18;
+    if (pose === 'sit') { c.beginPath(); c.moveTo(0, hipY); c.lineTo(36, hipY + 10); c.lineTo(44, 0); c.stroke(); }
+    else { c.beginPath(); c.moveTo(-4, hipY); c.lineTo(-st, 0); c.moveTo(4, hipY); c.lineTo(st, 0); c.stroke(); }
+    c.fillStyle = shirt; c.beginPath(); c.roundRect(-20, hipY - 76, 40, 82, 12); c.fill();
+    c.fillStyle = '#b87654'; c.beginPath(); c.arc(2, hipY - 102, 22, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#111827'; c.beginPath(); c.arc(0, hipY - 108, 21, Math.PI, 0); c.fill();
+    c.fillStyle = '#fff'; c.beginPath(); c.arc(11, hipY - 103, 4.5, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#0f172a'; c.beginPath(); c.arc(12, hipY - 103, 2.5, 0, Math.PI * 2); c.fill();
+    c.strokeStyle = shirt; c.lineWidth = 14;
+    if (pose === 'point') { c.beginPath(); c.moveTo(10, hipY - 64); c.lineTo(64, hipY - 76); c.stroke(); }
+    else if (pose === 'arms_up') { c.beginPath(); c.moveTo(-12, hipY - 64); c.lineTo(-42, hipY - 118); c.moveTo(12, hipY - 64); c.lineTo(42, hipY - 118); c.stroke(); }
+    else if (pose === 'reach') { c.beginPath(); c.moveTo(10, hipY - 64); c.lineTo(54, hipY - 56); c.stroke(); }
+    else { c.beginPath(); c.moveTo(8, hipY - 64); c.lineTo(24, hipY - 22); c.stroke(); }
+    c.restore();
+  }
 
   const D = {
     // 76. Muddy Pond Clearing
@@ -50,6 +70,7 @@
       } else {
         orb(c, W / 2, H * 0.68, 44, '#fffbeb', 'rgba(251,191,36,0.45)', 170);
       }
+      miniPerson(c, 220, H * 0.74, 1.15, sc <= 2 ? 'reach' : 'sit', now, '#0f766e');
       vig(c);
     },
 
@@ -128,6 +149,8 @@
         c.strokeStyle = `rgba(250,204,21,${0.7 - r / 260})`; c.lineWidth = 6;
         c.beginPath(); c.arc(W / 2 - 190, H * 0.48, 30 + r, Math.PI * 0.7, Math.PI * 1.3); c.stroke();
         c.beginPath(); c.arc(W / 2 + 190, H * 0.48, 30 + r, -Math.PI * 0.3, Math.PI * 0.3); c.stroke();
+        c.strokeStyle = '#d97706'; c.lineWidth = 6; c.beginPath(); c.moveTo(W / 2, H * 0.56); c.lineTo(W / 2 - 40, H * 0.68); c.stroke();
+        miniPerson(c, W / 2 - 110, H * 0.78, 1.15, 'reach', now, '#b45309');
       }
       vig(c);
     },
@@ -167,7 +190,10 @@
       c.save(); c.translate(420, H * 0.56); c.rotate(Math.sin(now * 8) * 0.4);
       c.fillStyle = '#78350f'; c.beginPath(); c.roundRect(0, -10, 190, 20, 8); c.fill();
       c.fillStyle = sc >= 2 ? '#e2e8f0' : '#64748b'; c.beginPath(); c.moveTo(155, -14); c.lineTo(220, -44); c.lineTo(220, 44); c.lineTo(155, 14); c.closePath(); c.fill();
-      c.restore(); vig(c);
+      c.restore();
+      miniPerson(c, 320, H * 0.74, 1.25, 'reach', now, '#047857');
+      miniPerson(c, 860, H * 0.74, 1.15, sc >= 3 ? 'arms_up' : 'reach', now, '#7f1d1d', true);
+      vig(c);
     },
 
     // 84. Real Domino Tiles With Pips
@@ -245,6 +271,7 @@
       c.fillRect(280, H * 0.56, 28, 140); c.fillRect(772, H * 0.56, 28, 140);
       if (sc <= 1) c.fillRect(320, H * 0.56, 440, 32);
       if (sc === 1 || sc === 2) { drawFlame(c, 450, H * 0.56, 1.5, now); drawFlame(c, 600, H * 0.56, 1.7, now + 1); }
+      miniPerson(c, sc === 0 ? 320 + p * 460 : 840, H * 0.56, 1.1, sc >= 3 ? 'stop' : 'walk', now, '#1d4ed8', sc >= 2);
       vig(c);
     },
 
@@ -306,6 +333,7 @@
       c.beginPath(); c.moveTo(W / 2 - 80 + shake, gy); c.lineTo(W / 2 + 80 + shake, gy); c.lineTo(W / 2 + 64 + shake, gy + 190); c.lineTo(W / 2 - 64 + shake, gy + 190); c.closePath(); c.fill(); c.stroke();
       c.fillStyle = '#38bdf8';
       c.beginPath(); c.moveTo(W / 2 - 72 + shake, gy + 54); c.lineTo(W / 2 + 72 + shake, gy + 54); c.lineTo(W / 2 + 60 + shake, gy + 186); c.lineTo(W / 2 - 60 + shake, gy + 186); c.closePath(); c.fill();
+      miniPerson(c, 280, H * 0.76, 1.25, sc >= 4 ? 'arms_up' : 'reach', now, '#0f766e');
       vig(c);
     },
 
@@ -388,10 +416,14 @@
         c.strokeStyle = `rgba(251,191,36,${0.8 - kr / 120})`; c.lineWidth = 5;
         c.beginPath(); c.arc(W / 2, H * 0.43, 22 + kr, 0, Math.PI * 2); c.stroke();
       }
+      // Person inside distracted by phone on left; opportunity leaving in sc 3-4!
+      miniPerson(c, 200, H * 0.76, 1.15, sc >= 3 ? 'reach' : 'sit', now, '#1d4ed8');
+      if (sc <= 2) { c.fillStyle = '#38bdf8'; c.fillRect(245, H * 0.56, 22, 36); }
+      if (sc >= 3) miniPerson(c, 840 + p * 140, H * 0.76, 1.15, 'walk', now, '#fbbf24');
       vig(c);
     },
 
-    // 99. Detailed Sandcastle With Turrets, Flags & Curling Ocean Wave
+    // 99. Detailed Sandcastle With Turrets, Flags, Wave & Smiling Child!
     sandcastle_wave(c, sc, lt, now, p) {
       sky(c, '#1e2959', '#f97316', '#fde68a', false, now);
       orb(c, 810, 290, 82, '#fffbeb', 'rgba(251,191,36,0.5)', 280);
@@ -412,27 +444,32 @@
       if (sc === 1 || sc === 2) {
         c.fillStyle = 'rgba(56,189,248,0.82)'; c.beginPath(); c.moveTo(0, H * 0.62); c.quadraticCurveTo(W / 2, H * 0.56, W, H * 0.62); c.lineTo(W, H * 0.74); c.lineTo(0, H * 0.74); c.closePath(); c.fill();
       }
+      // Child building & smiling!
+      miniPerson(c, 220, H * 0.74, 0.92, sc >= 3 ? 'arms_up' : 'reach', now, '#ec4899');
       vig(c);
     },
 
-    // 100. Ornate Golden Compass With N/E/S/W & Heart Needle
+    // 100. 100 People Shouting 100 Paths -> Confused Traveler Checks Compass & Walks Home!
     compass_heart(c, sc, lt, now, p) {
       sky(c, '#0e1b33', '#274469', '#fde68a', true, now);
-      orb(c, W / 2, H * 0.48, 175, '#1e293b', 'rgba(251,191,36,0.38)', 390);
-      // Outer brass bezel + inner dial
-      c.fillStyle = '#0f172a'; c.strokeStyle = '#fbbf24'; c.lineWidth = 22;
-      c.beginPath(); c.arc(W / 2, H * 0.48, 175, 0, Math.PI * 2); c.fill(); c.stroke();
-      c.strokeStyle = '#94a3b8'; c.lineWidth = 4; c.beginPath(); c.arc(W / 2, H * 0.48, 145, 0, Math.PI * 2); c.stroke();
-      // Compass cardinal letters
-      c.fillStyle = '#fde047'; c.font = '900 32px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
-      c.fillText('N', W / 2, H * 0.48 - 118); c.fillText('S', W / 2, H * 0.48 + 118);
-      c.fillText('E', W / 2 + 118, H * 0.48); c.fillText('W', W / 2 - 118, H * 0.48);
-      // Rotating compass needle settling north
-      c.save(); c.translate(W / 2, H * 0.48); c.rotate(sc <= 1 ? Math.sin(now * 5) * 0.8 : Math.sin(now * 2) * 0.06);
-      c.fillStyle = '#ef4444'; c.beginPath(); c.moveTo(0, -96); c.lineTo(22, 0); c.lineTo(-22, 0); c.closePath(); c.fill();
-      c.fillStyle = '#e2e8f0'; c.beginPath(); c.moveTo(0, 96); c.lineTo(22, 0); c.lineTo(-22, 0); c.closePath(); c.fill();
-      c.fillStyle = '#fbbf24'; c.beginPath(); c.arc(0, 0, 16, 0, Math.PI * 2); c.fill();
-      c.restore(); vig(c);
+      floor(c, H * 0.74, '#334155', '#0b0f19');
+      // Market crowd shouting & pointing in conflicting directions in sc 0-2!
+      if (sc <= 2) {
+        [110, 220, 320].forEach((cx, i) => miniPerson(c, cx, H * 0.74, 0.96, 'point', now, ['#ef4444', '#f97316', '#9333ea'][i]));
+        [760, 860, 970].forEach((cx, i) => miniPerson(c, cx, H * 0.74, 0.96, 'point', now, ['#0284c7', '#7c2d12', '#db2777'][i], true));
+      }
+      // Traveler in center -> checks golden compass in sc 2 -> walks peaceful path in sc 3-4!
+      const tx = sc <= 2 ? W / 2 : W / 2 + (sc - 3 + p) * 180;
+      miniPerson(c, tx, H * 0.76, 1.25, sc >= 3 ? 'walk' : sc === 2 ? 'reach' : 'arms_up', now, '#047857');
+      if (sc >= 2) {
+        const cx = sc === 2 ? W / 2 : 240, cy = sc === 2 ? H * 0.34 : H * 0.3;
+        c.fillStyle = '#0f172a'; c.strokeStyle = '#fbbf24'; c.lineWidth = 14;
+        c.beginPath(); c.arc(cx, cy, 105, 0, Math.PI * 2); c.fill(); c.stroke();
+        c.fillStyle = '#fde047'; c.font = '900 24px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+        c.fillText('N', cx, cy - 72); c.fillText('S', cx, cy + 72);
+        c.fillStyle = '#ef4444'; c.beginPath(); c.moveTo(cx, cy - 58); c.lineTo(cx + 14, cy); c.lineTo(cx - 14, cy); c.closePath(); c.fill();
+      }
+      vig(c);
     },
   };
 
