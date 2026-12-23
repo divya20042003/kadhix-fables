@@ -85,62 +85,100 @@
       c.fillRect(x, baseY - h, w, h);
     });
   }
-  function drawActor(c, tx, ty, sc, pose, now, shirt = '#1e3a8a', scarf = '#f59e0b', rim = '#fde047', faceLeft = false) {
-    const skin = '#7c4d3a', hair = '#0d0d16';
+  function drawActor(c, tx, ty, sc, pose, now, shirt = '#1e3a8a', accent = '#f59e0b', rim = '#fde047', faceLeft = false) {
+    const skin = '#b87654', skinDark = '#8c5438', hair = '#111827';
     c.save(); c.translate(tx, ty); c.scale(faceLeft ? -sc : sc, sc);
-    c.fillStyle = 'rgba(0,0,0,0.42)'; c.beginPath(); c.ellipse(0, 8, 48, 12, 0, 0, Math.PI * 2); c.fill();
+    c.fillStyle = 'rgba(0,0,0,0.42)'; c.beginPath(); c.ellipse(0, 8, 52, 13, 0, 0, Math.PI * 2); c.fill();
     const walk = pose === 'walk' || pose === 'climb';
     const st = walk ? Math.sin(now * 4.5) : 0;
     const bob = walk ? Math.abs(st) * 7 : Math.sin(now * 2) * 2;
     const hipY = pose === 'sit' ? -84 : -122 - bob;
 
     c.lineCap = 'round'; c.lineJoin = 'round';
+    // Trousers + modern sneakers with white sole
     if (pose === 'sit') {
-      c.strokeStyle = '#1e293b'; c.lineWidth = 26;
-      c.beginPath(); c.moveTo(-6, hipY); c.lineTo(54, hipY + 14); c.lineTo(66, -4); c.stroke();
-      c.fillStyle = '#0b0e14'; c.beginPath(); c.roundRect(56, -8, 36, 14, 6); c.fill();
+      c.strokeStyle = '#1e293b'; c.lineWidth = 27;
+      c.beginPath(); c.moveTo(-6, hipY); c.lineTo(54, hipY + 14); c.lineTo(66, -6); c.stroke();
+      c.fillStyle = '#0f172a'; c.beginPath(); c.roundRect(54, -12, 42, 16, 7); c.fill();
+      c.fillStyle = '#f8fafc'; c.fillRect(54, -2, 42, 5);
     } else {
-      c.strokeStyle = '#0f172a'; c.lineWidth = 24;
-      c.beginPath(); c.moveTo(-6, hipY); c.lineTo(-st * 20, -60); c.lineTo(-st * 30, 0); c.stroke();
-      c.strokeStyle = '#1e293b'; c.lineWidth = 25;
-      c.beginPath(); c.moveTo(6, hipY); c.lineTo(st * 20, -60); c.lineTo(st * 30, 0); c.stroke();
-      c.fillStyle = '#0b0e14';
-      c.beginPath(); c.roundRect(-st * 30 - 10, -8, 36, 14, 6); c.roundRect(st * 30 - 10, -8, 36, 14, 6); c.fill();
+      c.strokeStyle = '#0f172a'; c.lineWidth = 25;
+      c.beginPath(); c.moveTo(-6, hipY); c.lineTo(-st * 22, -60); c.lineTo(-st * 32, -2); c.stroke();
+      c.strokeStyle = '#1e293b'; c.lineWidth = 26;
+      c.beginPath(); c.moveTo(6, hipY); c.lineTo(st * 22, -60); c.lineTo(st * 32, -2); c.stroke();
+      [[-st * 32 - 12, -10], [st * 32 - 12, -10]].forEach(([sx, sy]) => {
+        c.fillStyle = '#0f172a'; c.beginPath(); c.roundRect(sx, sy, 42, 16, 7); c.fill();
+        c.fillStyle = '#f8fafc'; c.fillRect(sx, sy + 11, 42, 5);
+      });
     }
 
-    c.save(); c.translate(0, hipY); c.rotate(pose === 'walk' ? 0.08 : pose === 'study' ? 0.16 : pose === 'bow' ? 0.24 : 0);
-    const w = Math.sin(now * 4) * 10;
-    c.fillStyle = scarf;
-    c.beginPath(); c.moveTo(-8, -110); c.bezierCurveTo(-48, -100 + w * 0.4, -92, -80 + w, -120, -50 + w);
-    c.lineTo(-108, -32 + w); c.bezierCurveTo(-72, -58 + w * 0.7, -36, -78, -2, -92); c.closePath(); c.fill();
-    c.fillStyle = shirt;
-    c.beginPath(); c.moveTo(-22, -108); c.quadraticCurveTo(0, -120, 24, -106); c.bezierCurveTo(32, -66, 28, -26, 25, 16);
-    c.quadraticCurveTo(0, 24, -26, 16); c.bezierCurveTo(-28, -26, -28, -68, -22, -108); c.closePath(); c.fill();
-    c.strokeStyle = rim; c.lineWidth = 2.8; c.globalAlpha = 0.6;
-    c.beginPath(); c.moveTo(22, -104); c.bezierCurveTo(30, -66, 27, -26, 24, 14); c.stroke(); c.globalAlpha = 1;
-    c.fillStyle = skin; c.beginPath(); c.roundRect(-10, -138, 20, 24, 6); c.fill();
-    c.save(); c.translate(2, -160);
-    c.fillStyle = skin; c.beginPath(); c.arc(-2, 0, 27, Math.PI * 0.72, Math.PI * 1.92); c.lineTo(25, -4); c.lineTo(31, 6); c.lineTo(24, 16); c.quadraticCurveTo(20, 28, 8, 29); c.quadraticCurveTo(-16, 29, -22, 12); c.closePath(); c.fill();
-    c.fillStyle = '#0f172a'; c.beginPath(); c.arc(14, -1, 3.2, 0, Math.PI * 2); c.fill();
-    c.fillStyle = hair; c.beginPath(); c.moveTo(-25, 12); c.quadraticCurveTo(-32, -8, -20, -25); c.quadraticCurveTo(-4, -36, 18, -26); c.quadraticCurveTo(27, -18, 24, -7); c.quadraticCurveTo(10, -18, -12, -8); c.closePath(); c.fill();
+    c.save(); c.translate(0, hipY); c.rotate(pose === 'walk' ? 0.06 : pose === 'study' ? 0.16 : pose === 'bow' ? 0.22 : 0);
+
+    // Back arm for natural depth
+    c.strokeStyle = skinDark; c.lineWidth = 17;
+    if (pose === 'walk') {
+      c.beginPath(); c.moveTo(-10, -96); c.lineTo(-22 - st * 18, -54); c.lineTo(-28 - st * 24, -18); c.stroke();
+    } else if (pose === 'reach') {
+      c.beginPath(); c.moveTo(-8, -94); c.lineTo(36, -80); c.lineTo(74, -84); c.stroke();
+    }
+
+    // Shaded shirt torso + collar + subtle accent stripe
+    const sg = c.createLinearGradient(-28, -116, 28, 20);
+    sg.addColorStop(0, shirt); sg.addColorStop(1, '#0b1120');
+    c.fillStyle = sg;
+    c.beginPath(); c.moveTo(-25, -108); c.quadraticCurveTo(0, -122, 26, -106); c.bezierCurveTo(34, -66, 30, -24, 27, 16);
+    c.quadraticCurveTo(0, 24, -27, 16); c.bezierCurveTo(-30, -26, -30, -68, -25, -108); c.closePath(); c.fill();
+    // Collar + rim highlight
+    c.fillStyle = '#f8fafc'; c.beginPath(); c.moveTo(-10, -116); c.lineTo(4, -98); c.lineTo(16, -112); c.closePath(); c.fill();
+    c.strokeStyle = accent; c.lineWidth = 4; c.beginPath(); c.moveTo(14, -100); c.lineTo(14, 14); c.stroke();
+    c.strokeStyle = rim; c.lineWidth = 2.5; c.globalAlpha = 0.55;
+    c.beginPath(); c.moveTo(24, -104); c.bezierCurveTo(32, -66, 29, -26, 26, 14); c.stroke(); c.globalAlpha = 1;
+
+    // Neck + Detailed Expressive Head
+    c.fillStyle = skinDark; c.beginPath(); c.roundRect(-10, -140, 20, 26, 6); c.fill();
+    c.save(); c.translate(3, -165);
+    const hg = c.createRadialGradient(8, -6, 4, 0, 0, 34);
+    hg.addColorStop(0, '#cf8c68'); hg.addColorStop(1, skin);
+    c.fillStyle = hg;
+    c.beginPath(); c.arc(0, 0, 31, Math.PI * 0.68, Math.PI * 1.94); c.lineTo(28, -4); c.lineTo(34, 7); c.lineTo(27, 17);
+    c.quadraticCurveTo(22, 31, 8, 32); c.quadraticCurveTo(-18, 32, -26, 14); c.closePath(); c.fill();
+    // Ear
+    c.fillStyle = skinDark; c.beginPath(); c.ellipse(-10, 4, 6, 9, 0, 0, Math.PI * 2); c.fill();
+    // Expressive Eye + Brow + Mouth
+    c.fillStyle = '#fff'; c.beginPath(); c.ellipse(15, -2, 7, 5.5, 0, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#0f172a'; c.beginPath(); c.arc(17, -2, 3.6, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#fff'; c.beginPath(); c.arc(18.5, -3.5, 1.4, 0, Math.PI * 2); c.fill();
+    c.strokeStyle = hair; c.lineWidth = 3;
+    c.beginPath(); c.moveTo(8, -11); c.lineTo(23, pose === 'stop' ? -9 : -12); c.stroke();
+    c.strokeStyle = '#451a03'; c.lineWidth = 2.8;
+    if (pose === 'arms_up' || pose === 'reach') {
+      c.beginPath(); c.arc(16, 13, 8, 0.15, Math.PI - 0.15); c.stroke();
+    } else if (pose === 'bow' || pose === 'sit') {
+      c.beginPath(); c.moveTo(11, 16); c.lineTo(22, 16); c.stroke();
+    } else {
+      c.beginPath(); c.moveTo(11, 15); c.quadraticCurveTo(17, 18, 22, 14); c.stroke();
+    }
+    // Modern sculpted hair
+    c.fillStyle = hair; c.beginPath(); c.moveTo(-29, 12); c.quadraticCurveTo(-36, -12, -22, -30); c.quadraticCurveTo(-2, -42, 22, -30); c.quadraticCurveTo(32, -20, 28, -8); c.quadraticCurveTo(12, -20, -14, -10); c.closePath(); c.fill();
     c.restore();
 
+    // Front arm + skin hand
     c.strokeStyle = shirt; c.lineWidth = 20;
     if (pose === 'arms_up') {
       c.beginPath(); c.moveTo(-16, -96); c.lineTo(-56, -152); c.lineTo(-72, -210); c.moveTo(16, -96); c.lineTo(56, -152); c.lineTo(72, -210); c.stroke();
-      c.fillStyle = skin; c.beginPath(); c.arc(-72, -216, 10, 0, Math.PI * 2); c.arc(72, -216, 10, 0, Math.PI * 2); c.fill();
+      c.fillStyle = skin; c.beginPath(); c.arc(-72, -216, 11, 0, Math.PI * 2); c.arc(72, -216, 11, 0, Math.PI * 2); c.fill();
     } else if (pose === 'reach') {
       c.beginPath(); c.moveTo(12, -94); c.lineTo(56, -88); c.lineTo(96, -96); c.stroke();
-      c.fillStyle = skin; c.beginPath(); c.arc(102, -96, 10, 0, Math.PI * 2); c.fill();
+      c.fillStyle = skin; c.beginPath(); c.arc(102, -96, 11, 0, Math.PI * 2); c.fill();
     } else if (pose === 'stop') {
       c.beginPath(); c.moveTo(12, -94); c.lineTo(54, -92); c.lineTo(76, -128); c.stroke();
-      c.fillStyle = skin; c.beginPath(); c.arc(76, -134, 11, 0, Math.PI * 2); c.fill();
+      c.fillStyle = skin; c.beginPath(); c.arc(76, -134, 12, 0, Math.PI * 2); c.fill();
     } else if (pose === 'bow') {
       c.beginPath(); c.moveTo(12, -94); c.lineTo(42, -68); c.lineTo(34, -108); c.stroke();
-      c.fillStyle = skin; c.beginPath(); c.arc(34, -114, 10, 0, Math.PI * 2); c.fill();
+      c.fillStyle = skin; c.beginPath(); c.arc(34, -114, 11, 0, Math.PI * 2); c.fill();
     } else if (pose === 'study') {
       c.beginPath(); c.moveTo(12, -94); c.lineTo(44, -64); c.lineTo(72, -46); c.stroke();
-      c.fillStyle = skin; c.beginPath(); c.arc(74, -44, 9, 0, Math.PI * 2); c.fill();
+      c.fillStyle = skin; c.beginPath(); c.arc(74, -44, 10, 0, Math.PI * 2); c.fill();
     } else {
       c.beginPath(); c.moveTo(12, -94); c.lineTo(28 + st * 20, -54); c.lineTo(38 + st * 26, -18); c.stroke();
       c.fillStyle = skin; c.beginPath(); c.arc(40 + st * 26, -14, 9, 0, Math.PI * 2); c.fill();
