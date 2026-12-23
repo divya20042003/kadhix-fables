@@ -14,7 +14,7 @@
     pencil_sharpener: 'study_desk', pearl_oyster: 'study_desk', kite_wind: 'sunrise_stand',
     egg_potato_coffee: 'egg_crisis', seed_stone: 'water_plant', cracked_pot: 'help_neighbor',
     clock_battery: 'rest_sofa', ant_sugar: 'save_coin', diamond_dust: 'ignored_shine',
-    peacock_crow: 'window_view', empty_vessel: 'quiet_builder', water_bottle_price: 'open_door',
+    peacock_crow: 'window_view', empty_vessel: 'quiet_builder', water_bottle_price: 'one_sided_effort',
     lion_mirror: 'wipe_mirror', chameleon_colors: 'remove_mask', caged_bird: 'open_door',
     shoe_size: 'fit_shoes', starfish_beach: 'help_neighbor', shadow_sun: 'quiet_builder',
     donkey_well: 'criticism_steps', spider_web: 'quiet_builder', lobster_shell: 'open_door',
@@ -25,7 +25,7 @@
     two_trees_root: 'share_umbrella', lantern_path: 'walk_light', book_pages: 'new_page',
     coin_jar: 'save_coin', mirror_crack: 'trust_gossip',
     // Batch 2 (51-100)
-    sour_grapes: 'criticism_steps', honey_fly: 'walk_away', woodpecker_plastic: 'open_door',
+    sour_grapes: 'criticism_steps', honey_fly: 'walk_away', woodpecker_plastic: 'one_sided_effort',
     cat_milk_eyes: 'check_map', crow_feathers: 'remove_mask', dog_shadow: 'open_hand',
     porcupine_cold: 'desk_boundary', fly_glass: 'open_door', snake_saw: 'drop_stone',
     ostrich_sand: 'check_map', bamboo_years: 'water_plant', caterpillar_leaf: 'study_desk',
@@ -203,11 +203,31 @@
       vig(c, 0.28);
     },
     window_view(c, p, now) {
-      roomBg(c, '#0f172a', '#1e293b', '#29150b', 560, '#f59e0b');
-      c.fillStyle = '#1e293b'; c.fillRect(580, H * 0.36, 95, 165); c.fillRect(700, H * 0.31, 100, 215);
-      c.fillStyle = '#fef08a'; c.fillRect(602, H * 0.4, 22, 24); c.fillRect(732, H * 0.37, 24, 24);
-      drawActor(c, 420, H * 0.78, 1.28, 'study', now, '#334155', '#38bdf8');
-      vig(c, 0.3);
+      // Split-room: Left person looking at Right person's lit window; inside Right room, person is actually stressed/sitting tired!
+      roomBg(c, '#0f172a', '#1e293b', '#29150b', null);
+      c.fillStyle = '#334155'; c.fillRect(W / 2 - 4, H * 0.25, 8, H * 0.55);
+      // Right room: bright warm window facade vs tired person slumped at desk inside
+      c.fillStyle = '#1e293b'; c.fillRect(580, H * 0.3, 400, H * 0.46);
+      c.fillStyle = '#fef08a'; c.fillRect(620, H * 0.34, 80, 60); c.fillRect(740, H * 0.34, 80, 60);
+      drawActor(c, 780, H * 0.78, 1.18, 'sit', now, '#7f1d1d', '#fca5a5', '#fde047', true);
+      // Left: person looking enviously, then realizing
+      drawActor(c, 280, H * 0.78, 1.24, p > 0.55 ? 'stop' : 'reach', now, '#334155', '#38bdf8');
+      vig(c, 0.28);
+    },
+    one_sided_effort(c, p, now) {
+      roomBg(c, '#12182b', '#222b45', '#291c14', 110, '#1e3a5f');
+      // Person B on right turned away looking at phone / ignoring
+      c.fillStyle = '#475569'; c.fillRect(640, H * 0.63, 280, 24);
+      drawActor(c, 810, H * 0.78, 1.22, 'sit', now, '#475569', '#94a3b8');
+      c.fillStyle = '#38bdf8'; c.fillRect(835, H * 0.54, 24, 38); // phone glow
+      // Person A: Beat 1 (p < 0.5) brings effort/heart/gift; Beat 2 (p >= 0.5) steps back hurt & leaves!
+      if (p < 0.5) {
+        drawActor(c, 320 + p * 220, H * 0.78, 1.24, 'reach', now, '#1d4ed8', '#fbbf24');
+        c.fillStyle = '#ef4444'; c.beginPath(); c.arc(440 + p * 220, H * 0.55, 22, 0, Math.PI * 2); c.fill();
+      } else {
+        drawActor(c, 430 - (p - 0.5) * 320, H * 0.78, 1.24, 'walk', now, '#1d4ed8', '#fbbf24', '#fde047', true);
+      }
+      vig(c, 0.28);
     },
     quiet_builder(c, p, now) {
       roomBg(c, '#141b2d', '#242e47', '#291c14', 720, '#38bdf8');
@@ -373,10 +393,12 @@
     study_desk(c, p, now) {
       roomBg(c, '#091834', '#1a2f4f', '#29150b', 110, '#0f2847');
       orb(c, 740, H * 0.48, 34, '#fef08a', 'rgba(251,191,36,0.48)', 280);
-      c.fillStyle = '#5c3116'; c.fillRect(420, H * 0.62, 420, 28); c.fillRect(780, H * 0.62, 24, 240);
-      c.fillStyle = '#f8fafc'; c.fillRect(510, H * 0.6, 120, 20);
-      c.strokeStyle = '#fbbf24'; c.lineWidth = 8; c.beginPath(); c.moveTo(760, H * 0.62); c.lineTo(760, H * 0.48); c.lineTo(710, H * 0.48); c.stroke();
-      drawActor(c, 390, H * 0.78, 1.25, 'study', now, '#1d4ed8', '#f59e0b');
+      c.fillStyle = '#5c3116'; c.fillRect(380, H * 0.62, 480, 28); c.fillRect(780, H * 0.62, 24, 240);
+      // Stacked completed books/work growing with progress p
+      const n = Math.min(4, Math.floor(p * 4) + 1);
+      for (let i = 0; i < n; i++) { c.fillStyle = i % 2 === 0 ? '#38bdf8' : '#fbbf24'; c.fillRect(540, H * 0.59 - i * 24, 130, 20); }
+      drawActor(c, 340, H * 0.78, 1.25, 'study', now, '#1d4ed8', '#f59e0b');
+      if (p > 0.55) drawActor(c, 840, H * 0.78, 1.18, 'arms_up', now, '#047857', '#4ade80', '#fde047', true);
       vig(c, 0.28);
     },
     water_plant(c, p, now) {
@@ -386,40 +408,53 @@
       const h = 80 + p * 120;
       c.strokeStyle = '#22c55e'; c.lineWidth = 14; c.beginPath(); c.moveTo(712, H * 0.64); c.lineTo(712, H * 0.64 - h); c.stroke();
       c.fillStyle = '#facc15'; c.beginPath(); c.arc(712, H * 0.64 - h, 26 + p * 14, 0, Math.PI * 2); c.fill();
-      drawActor(c, 480, H * 0.78, 1.25, 'reach', now, '#0f766e', '#fde047');
+      drawActor(c, 450, H * 0.78, 1.25, 'reach', now, '#0f766e', '#fde047');
+      if (p > 0.5) drawActor(c, 220, H * 0.78, 1.15, 'arms_up', now, '#1d4ed8', '#38bdf8');
       vig(c, 0.22);
     },
     rest_sofa(c, p, now) {
       roomBg(c, '#1e1b4b', '#2e295e', '#29150b', 680, '#1e2959');
       orb(c, 810, 320, 56, '#fffbeb', 'rgba(254,240,138,0.28)', 240);
-      c.fillStyle = '#475569'; c.beginPath(); c.roundRect(280, H * 0.62, 480, 128, 28); c.fill();
-      drawActor(c, 490, H * 0.76, 1.18, 'sit', now, '#9a3412', '#fbbf24');
+      // Beat 1: tired at work desk on left; Beat 2: closes laptop & rests calmly on sofa!
+      c.fillStyle = '#5c3116'; c.fillRect(120, H * 0.63, 210, 22);
+      c.fillStyle = '#0f172a'; c.fillRect(180, H * 0.61, 90, 18);
+      c.fillStyle = '#475569'; c.beginPath(); c.roundRect(450, H * 0.62, 440, 128, 28); c.fill();
+      if (p < 0.4) drawActor(c, 240, H * 0.78, 1.18, 'study', now, '#9a3412', '#fbbf24');
+      else drawActor(c, 660, H * 0.76, 1.18, 'sit', now, '#9a3412', '#fbbf24');
       vig(c, 0.28);
     },
     wipe_mirror(c, p, now) {
       roomBg(c, '#0f172a', '#1e293b', '#241812', 110, '#334155');
       c.fillStyle = '#334155'; c.strokeStyle = '#fbbf24'; c.lineWidth = 16;
       c.beginPath(); c.roundRect(580, H * 0.34, 290, 410, 26); c.fill(); c.stroke();
-      orb(c, 725, H * 0.52, 34, '#fef08a', 'rgba(251,191,36,0.45)', 220);
-      drawActor(c, 390, H * 0.78, 1.28, 'arms_up', now, '#1d4ed8', '#f59e0b');
+      // Confident reflection inside mirror when p >= 0.4
+      if (p >= 0.4) {
+        orb(c, 725, H * 0.52, 34, '#fef08a', 'rgba(251,191,36,0.45)', 220);
+        drawActor(c, 725, H * 0.73, 0.92, 'arms_up', now, '#1d4ed8', '#fbbf24', '#fde047', true);
+      }
+      drawActor(c, 370, H * 0.78, 1.28, p < 0.4 ? 'bow' : 'arms_up', now, '#1d4ed8', '#f59e0b');
       vig(c, 0.28);
     },
     open_door(c, p, now) {
       roomBg(c, '#091834', '#162848', '#1e293b', null);
-      const g = c.createRadialGradient(720, H * 0.54, 40, 720, H * 0.54, 420);
+      // Left: cramped cubicle desk; Right: bright open exit into freedom!
+      c.fillStyle = '#475569'; c.fillRect(110, H * 0.63, 240, 22);
+      const g = c.createRadialGradient(740, H * 0.54, 40, 740, H * 0.54, 420);
       g.addColorStop(0, '#fef08a'); g.addColorStop(0.5, 'rgba(251,191,36,0.5)'); g.addColorStop(1, 'rgba(0,0,0,0)');
       c.fillStyle = g; c.fillRect(0, 0, W, H);
-      c.fillStyle = '#fffbeb'; c.fillRect(580, H * 0.32, 240, H * 0.44);
-      const hx = 300 + p * 340;
-      drawActor(c, hx, H * 0.78, 1.28, 'walk', now, '#7c2d12', '#fbbf24');
+      c.fillStyle = '#fffbeb'; c.fillRect(620, H * 0.32, 240, H * 0.44);
+      if (p < 0.4) drawActor(c, 250, H * 0.78, 1.2, 'sit', now, '#7c2d12', '#fbbf24');
+      else drawActor(c, 420 + (p - 0.4) * 520, H * 0.78, 1.26, p > 0.8 ? 'arms_up' : 'walk', now, '#7c2d12', '#fbbf24');
       vig(c, 0.26);
     },
     save_coin(c, p, now) {
       roomBg(c, '#0f172a', '#1e324d', '#241812', 110, '#38bdf8');
-      c.strokeStyle = 'rgba(255,255,255,0.8)'; c.lineWidth = 10; c.beginPath(); c.roundRect(620, H * 0.5, 190, 220, 32); c.stroke();
-      c.fillStyle = '#facc15'; c.beginPath(); c.roundRect(634, H * 0.62 - p * 40, 162, 86 + p * 40, 20); c.fill();
-      c.beginPath(); c.arc(715, H * 0.36 + (p * 180) % 140, 24, 0, Math.PI * 2); c.fill();
-      drawActor(c, 420, H * 0.78, 1.28, 'reach', now, '#047857', '#facc15');
+      // Left: friend spending carefree; Right: saver filling jar & calm when storm hits!
+      drawActor(c, 200, H * 0.78, 1.15, p > 0.55 ? 'stop' : 'arms_up', now, '#7f1d1d', '#fca5a5');
+      c.strokeStyle = 'rgba(255,255,255,0.8)'; c.lineWidth = 10; c.beginPath(); c.roundRect(680, H * 0.5, 180, 220, 32); c.stroke();
+      c.fillStyle = '#facc15'; c.beginPath(); c.roundRect(694, H * 0.62 - p * 40, 152, 86 + p * 40, 20); c.fill();
+      c.beginPath(); c.arc(770, H * 0.36 + (p * 180) % 140, 22, 0, Math.PI * 2); c.fill();
+      drawActor(c, 490, H * 0.78, 1.24, 'reach', now, '#047857', '#facc15');
       vig(c, 0.26);
     },
     share_umbrella(c, p, now) {

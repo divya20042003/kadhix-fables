@@ -136,15 +136,26 @@
       vig(c);
     },
 
-    // 53. Woodpecker & Plastic Tree
+    // 53. Woodpecker & Plastic Tree (real branched tree with glossy plastic sheen & tag!)
     woodpecker_plastic(c, sc, lt, now, p) {
       sky(c, '#0f172a', '#1e3a5f', '#475569', false, now);
       floor(c, H * 0.74, '#1e293b', '#05080f');
-      // Rigid shiny plastic tree with tag
-      c.fillStyle = '#64748b'; c.fillRect(640, H * 0.28, 76, H * 0.46);
-      c.fillStyle = '#38bdf8'; c.beginPath(); c.arc(678, H * 0.28, 135, 0, Math.PI * 2); c.fill();
-      c.fillStyle = 'rgba(255,255,255,0.35)'; c.beginPath(); c.arc(635, H * 0.24, 34, 0, Math.PI * 2); c.fill();
-      const wx = sc === 0 ? 220 + p * 310 : sc <= 3 ? 555 : 555 - p * 340;
+      // Branched fake plastic tree (sculpted trunk + roots + branches + layered glossy cyan-green canopy + price tag)
+      c.fillStyle = '#475569';
+      c.beginPath(); c.moveTo(640, H * 0.74); c.lineTo(662, H * 0.36); c.lineTo(704, H * 0.36); c.lineTo(732, H * 0.74); c.closePath(); c.fill();
+      c.strokeStyle = '#475569'; c.lineWidth = 22; c.lineCap = 'round';
+      c.beginPath(); c.moveTo(682, H * 0.48); c.lineTo(585, H * 0.36); c.moveTo(686, H * 0.45); c.lineTo(785, H * 0.34); c.stroke();
+      // Multi-lobed glossy plastic foliage
+      [[680, H * 0.25, 110], [585, H * 0.32, 86], [780, H * 0.32, 88], [630, H * 0.35, 82], [735, H * 0.35, 82]].forEach(([fx, fy, fr]) => {
+        const tg = c.createRadialGradient(fx - 20, fy - 20, 10, fx, fy, fr);
+        tg.addColorStop(0, '#7dd3fc'); tg.addColorStop(0.6, '#0284c7'); tg.addColorStop(1, '#0c4a6e');
+        c.fillStyle = tg; c.beginPath(); c.arc(fx, fy, fr, 0, Math.PI * 2); c.fill();
+      });
+      // Hanging white price/plastic tag on branch
+      c.strokeStyle = '#e2e8f0'; c.lineWidth = 3; c.beginPath(); c.moveTo(765, H * 0.38); c.lineTo(785, H * 0.44); c.stroke();
+      c.fillStyle = '#f8fafc'; c.fillRect(760, H * 0.44, 58, 30);
+      c.fillStyle = '#ef4444'; c.fillRect(768, H * 0.452, 42, 6);
+      const wx = sc === 0 ? 220 + p * 310 : sc <= 3 ? 565 : 565 - p * 340;
       const wy = sc === 4 ? H * 0.44 - p * 120 : H * 0.48;
       const peck = (sc >= 1 && sc <= 3) ? Math.sin(now * 22) * 0.22 : 0;
       c.save(); c.translate(wx, wy); c.rotate(peck);
@@ -324,14 +335,17 @@
       vig(c);
     },
 
-    // 63. Acorn to Oak
+    // 63. Acorn to Oak (real branched oak tree)
     acorn_oak(c, sc, lt, now, p) {
       sky(c, '#1e2959', '#2596be', '#fde68a', false, now);
       orb(c, 820, 300, 88, '#fffbeb', 'rgba(251,191,36,0.45)', 300);
       floor(c, H * 0.74, '#15803d', '#052e16');
       const g = Math.min(1, (sc + p) / 4.5);
-      c.fillStyle = '#78350f'; c.fillRect(W / 2 - 28 * g - 6, H * 0.74 - 360 * g, 56 * g + 12, 360 * g);
-      c.fillStyle = '#22c55e'; c.beginPath(); c.arc(W / 2, H * 0.74 - 360 * g, 220 * g + 22, 0, Math.PI * 2); c.fill();
+      c.fillStyle = '#78350f';
+      c.beginPath(); c.moveTo(W / 2 - 42 * g - 6, H * 0.74); c.lineTo(W / 2 - 22 * g - 4, H * 0.74 - 360 * g); c.lineTo(W / 2 + 22 * g + 4, H * 0.74 - 360 * g); c.lineTo(W / 2 + 42 * g + 6, H * 0.74); c.closePath(); c.fill();
+      [[0, -390, 150], [-120, -330, 115], [120, -330, 115], [-70, -430, 115], [70, -430, 115]].forEach(([dx, dy, r]) => {
+        c.fillStyle = '#16a34a'; c.beginPath(); c.arc(W / 2 + dx * g, H * 0.74 + dy * g, r * g + 16, 0, Math.PI * 2); c.fill();
+      });
       vig(c);
     },
 

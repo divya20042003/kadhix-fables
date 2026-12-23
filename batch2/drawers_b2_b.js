@@ -207,8 +207,11 @@
     roots_leaves(c, sc, lt, now, p) {
       sky(c, '#0b3c68', '#2596be', '#fde68a', false, now);
       floor(c, H * 0.58, '#451a03', '#1a0b02');
-      c.fillStyle = '#78350f'; c.fillRect(W / 2 - 36, H * 0.34, 72, H * 0.24);
-      c.fillStyle = '#22c55e'; c.beginPath(); c.arc(W / 2, H * 0.32, 160, 0, Math.PI * 2); c.fill();
+      c.fillStyle = '#78350f';
+      c.beginPath(); c.moveTo(W / 2 - 48, H * 0.58); c.lineTo(W / 2 - 26, H * 0.34); c.lineTo(W / 2 + 26, H * 0.34); c.lineTo(W / 2 + 48, H * 0.58); c.closePath(); c.fill();
+      [[0, H * 0.28, 125], [-105, H * 0.33, 95], [105, H * 0.33, 95], [0, H * 0.21, 95]].forEach(([fx, fy, fr]) => {
+        c.fillStyle = '#16a34a'; c.beginPath(); c.arc(W / 2 + fx, fy, fr, 0, Math.PI * 2); c.fill();
+      });
       c.strokeStyle = '#d97706'; c.lineWidth = 14;
       [-1, 0, 1].forEach(d => { c.beginPath(); c.moveTo(W / 2, H * 0.58); c.quadraticCurveTo(W / 2 + d * 80, H * 0.7, W / 2 + d * 160, H * 0.84); c.stroke(); });
       vig(c);
