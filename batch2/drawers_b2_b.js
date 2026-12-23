@@ -54,6 +54,39 @@
     else { c.beginPath(); c.moveTo(8, hipY - 64); c.lineTo(24, hipY - 22); c.stroke(); }
     c.restore();
   }
+  function drawBaby(c, x, y, sc, mood, now) {
+    c.save(); c.translate(x, y); c.scale(sc, sc);
+    // Cute sitting toddler legs & chubby romper body
+    c.fillStyle = '#f472b6'; c.beginPath(); c.roundRect(-26, -58, 52, 46, 18); c.fill();
+    c.fillStyle = '#d99b78';
+    c.beginPath(); c.ellipse(26, -16, 24, 12, 0.1, 0, Math.PI * 2); c.ellipse(-18, -14, 22, 11, -0.1, 0, Math.PI * 2); c.fill();
+    // Playful moving hands building sandcastle
+    const pat = mood === 'build' ? Math.sin(now * 8) * 14 : 0;
+    c.strokeStyle = '#d99b78'; c.lineWidth = 14; c.lineCap = 'round';
+    if (mood === 'cheer') {
+      c.beginPath(); c.moveTo(-20, -48); c.lineTo(-42, -88); c.moveTo(20, -48); c.lineTo(44, -88); c.stroke();
+    } else {
+      c.beginPath(); c.moveTo(20, -46); c.lineTo(54, -42 + pat); c.moveTo(16, -34); c.lineTo(48, -24 - pat * 0.5); c.stroke();
+    }
+    // Big adorable baby head + curl + rosy cheeks + big expressive eyes & smile!
+    c.fillStyle = '#e5a985'; c.beginPath(); c.arc(0, -96, 38, 0, Math.PI * 2); c.fill();
+    c.strokeStyle = '#1e293b'; c.lineWidth = 5; c.beginPath(); c.arc(-4, -134, 10, Math.PI * 0.8, Math.PI * 2.1); c.stroke();
+    c.fillStyle = 'rgba(244,114,182,0.55)'; c.beginPath(); c.arc(-18, -86, 7, 0, Math.PI * 2); c.arc(20, -86, 7, 0, Math.PI * 2); c.fill();
+    // Big sparkly eyes
+    [[-12, -100], [14, -100]].forEach(([ex, ey]) => {
+      c.fillStyle = '#fff'; c.beginPath(); c.arc(ex, ey, 8, 0, Math.PI * 2); c.fill();
+      c.fillStyle = '#0f172a'; c.beginPath(); c.arc(ex + 1, ey, 5, 0, Math.PI * 2); c.fill();
+      c.fillStyle = '#fff'; c.beginPath(); c.arc(ex + 2.5, ey - 2, 2, 0, Math.PI * 2); c.fill();
+    });
+    // Clear visible smile / surprised O
+    c.strokeStyle = '#7c2d12'; c.lineWidth = 4;
+    if (mood === 'surprised') {
+      c.fillStyle = '#7c2d12'; c.beginPath(); c.arc(2, -78, 7, 0, Math.PI * 2); c.fill();
+    } else {
+      c.beginPath(); c.arc(2, -84, 14, 0.2, Math.PI - 0.2); c.stroke();
+    }
+    c.restore();
+  }
 
   const D = {
     // 76. Muddy Pond Clearing
@@ -445,9 +478,10 @@
       if (sc === 1 || sc === 2) {
         c.fillStyle = 'rgba(56,189,248,0.82)'; c.beginPath(); c.moveTo(0, H * 0.62); c.quadraticCurveTo(W / 2, H * 0.56, W, H * 0.62); c.lineTo(W, H * 0.74); c.lineTo(0, H * 0.74); c.closePath(); c.fill();
       }
-      // Child right next to sandcastle with yellow sand bucket actively building!
-      miniPerson(c, W / 2 - 190, H * 0.72, 0.96, sc === 2 ? 'arms_up' : 'reach', now, '#ec4899');
-      c.fillStyle = '#38bdf8'; c.fillRect(W / 2 - 140, H * 0.68, 40, 38);
+      // Cute toddler/baby right beside sandcastle: building (sc 0-1), surprised/smiling (sc 2), happily rebuilding (sc 3-4)!
+      const babyMood = sc === 2 ? 'cheer' : 'build';
+      drawBaby(c, W / 2 - 195, H * 0.73, 1.18, babyMood, now);
+      c.fillStyle = '#38bdf8'; c.fillRect(W / 2 - 135, H * 0.68, 40, 38);
       vig(c);
     },
 
